@@ -1,0 +1,1988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoop it</title>
+<meta name="description" content="Hoop it: a gamified, phone-first app that teaches new fans to follow the NBA.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#1a110b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hoop it">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one-column phone app. Arena-at-night ground, hardwood + game-ball accents, scoreboard type. Bottom tab bar. */
+:root{
+  --ink:#0b1220;        /* arena dark */
+  --panel:#131d31;      /* scorer's table */
+  --panel-2:#1a2640;
+  --line:#26344f;
+  --chalk:#f3efe6;      /* text */
+  --muted:#93a0b8;
+  --wood:#d9a066;       /* maple hardwood */
+  --wood-2:#b97f45;
+  --ball:#ff6b1a;       /* game ball */
+  --gold:#ffc94a;       /* money ball / badges */
+  --good:#3ddc84;
+  --bad:#ff5d6c;
+  --font-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--chalk);font-family:var(--font-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--wood)}
+.app{max-width:520px;margin:0 auto;min-height:100%;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(88px + env(safe-area-inset-bottom,0px))}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ink);display:flex;align-items:center;justify-content:space-between;padding-block:12px;gap:12px}
+.mark{font-family:var(--font-display);font-weight:900;font-size:26px;letter-spacing:.02em;display:flex;align-items:center;gap:8px;text-transform:uppercase}
+.mark svg{width:24px;height:24px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.pill svg{width:16px;height:16px}
+.pills{display:flex;gap:6px}
+
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:.01em}
+h3{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wood)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.view{display:flex;flex-direction:column;gap:18px;padding-top:4px;animation:in .25s ease-out}
+@keyframes in{from{transform:translateY(6px);opacity:.6}to{transform:none;opacity:1}}
+
+/* scoreboard hero */
+.board{position:relative;overflow:hidden;border-radius:20px;padding:18px;background:
+  radial-gradient(120% 80% at 100% 0%,rgba(255,107,26,.22),transparent 60%),
+  linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line)}
+.board::after{content:"";position:absolute;right:-60px;bottom:-60px;width:200px;height:200px;border-radius:50%;border:2px solid rgba(217,160,102,.18);box-shadow:0 0 0 28px rgba(217,160,102,.05)}
+.board-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;position:relative;z-index:1}
+.level-name{font-family:var(--font-display);font-weight:900;font-size:44px;text-transform:uppercase;line-height:.95}
+.lvl-num{font-family:var(--font-display);font-weight:800;color:var(--muted);font-size:16px;letter-spacing:.1em;text-transform:uppercase}
+.streak{text-align:right}
+.streak b{display:block;font-family:var(--font-display);font-size:48px;font-weight:900;line-height:.9;color:var(--ball);font-variant-numeric:tabular-nums}
+.streak span{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.xpbar{position:relative;z-index:1;margin-top:16px;height:14px;border-radius:999px;background:#0a101c;border:1px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--wood-2),var(--wood),var(--ball));border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xpmeta{position:relative;z-index:1;display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.timeout{position:relative;z-index:1;margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.timeout .dot{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good)}
+.timeout .dot.used{background:var(--line);box-shadow:none}
+
+/* challenges */
+.chal{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.chal .num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:20px;border:2px solid var(--line);color:var(--muted)}
+.chal.done .num{background:var(--good);border-color:var(--good);color:#06240f}
+.chal .txt{flex:1;min-width:0}
+.chal .txt b{display:block;font-weight:700}
+.chal .txt span{font-size:14px;color:var(--muted)}
+.chal .go{flex:none;font-family:var(--font-display);font-weight:800;text-transform:uppercase;font-size:15px;color:var(--ball)}
+.chal.done .go{color:var(--good)}
+.side{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted);padding:2px 4px}
+.side b{color:var(--chalk)}
+.side.done b{color:var(--good)}
+
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:16px;font-family:var(--font-display);font-weight:900;font-size:22px;letter-spacing:.03em;text-transform:uppercase;background:var(--ball);color:#1b0a00;box-shadow:0 6px 0 #b9440b;transition:transform .08s, box-shadow .08s}
+.cta:active{transform:translateY(4px);box-shadow:0 2px 0 #b9440b}
+.cta.ghost{background:var(--panel-2);color:var(--chalk);box-shadow:0 6px 0 #0a101c;border:1px solid var(--line)}
+.cta[disabled]{opacity:.5;pointer-events:none}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:none;border:0;padding:0}
+.badge .medal{width:100%;max-width:64px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:2px dashed var(--line);color:var(--line)}
+.badge .medal svg{width:55%;height:55%}
+.badge.on .medal{border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%,#3a2e10,#1c1608);color:var(--gold);box-shadow:0 0 18px rgba(255,201,74,.25)}
+.badge small{font-size:11px;line-height:1.15;font-weight:600;color:var(--muted)}
+.badge.on small{color:var(--chalk)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+
+/* brief */
+.story{display:flex;flex-direction:column;gap:10px}
+.story .tag{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ball)}
+.story h3{font-size:24px;text-transform:none;letter-spacing:0}
+.story p{margin:0}
+.score{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:18px;background:#0a101c;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.score .w{color:var(--chalk)} .score .l{color:var(--muted)}
+.score em{font-style:normal;font-size:12px;letter-spacing:.1em;color:var(--wood);margin-left:auto}
+.slang{border-top:1px dashed var(--line);padding-top:10px;font-size:14px;color:var(--muted)}
+.slang b{color:var(--wood);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600}
+.chip.learned{border-color:var(--good);color:var(--good)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.statbig{font-family:var(--font-display);font-weight:900;font-size:64px;line-height:.9;color:var(--gold);font-variant-numeric:tabular-nums}
+.line{display:flex;flex-direction:column;gap:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.line q{font-size:18px;font-weight:600;quotes:"\201C" "\201D"}
+.line .row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-s{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+.btn-s.on{background:var(--good);border-color:var(--good);color:#06240f}
+.cal{display:flex;flex-direction:column;gap:0}
+.cal-row{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cal-row:last-child{border-bottom:0}
+.cal-row b{font-family:var(--font-display);font-weight:800;font-size:16px;text-transform:uppercase;color:var(--wood);line-height:1.2}
+.src{font-size:13px;color:var(--muted)}
+.src a{color:var(--muted)}
+
+/* quiz */
+.qprog{display:flex;gap:6px}
+.qprog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.qprog i.ok{background:var(--good)} .qprog i.no{background:var(--bad)} .qprog i.cur{background:var(--wood)}
+.qtext{font-size:22px;font-weight:700;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;width:100%;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:17px;font-weight:600}
+.opt.right{border-color:var(--good);background:rgba(61,220,132,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,93,108,.1)}
+.opt[disabled]{cursor:default}
+.why{background:var(--panel-2);border-radius:14px;padding:14px;border:1px solid var(--line)}
+.why b{font-family:var(--font-display);font-size:20px;text-transform:uppercase}
+.mb{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0);border:1px solid #7a5b00}
+.diff{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* shootout */
+.stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#081020;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.stage canvas{display:block;width:100%;height:auto}
+.hud{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-variant-numeric:tabular-nums}
+.hud .clock{font-family:var(--font-display);font-weight:900;font-size:34px;color:#ff3b2f;background:#000;border-radius:8px;padding:0 10px;line-height:1.15;border:1px solid #331}
+.hud .pts{font-family:var(--font-display);font-weight:900;font-size:34px;text-align:right;line-height:1}
+.hud .pts small{display:block;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:800}
+.callout{position:absolute;left:0;right:0;top:42%;text-align:center;font-family:var(--font-display);font-weight:900;font-size:40px;text-transform:uppercase;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;text-shadow:0 3px 0 rgba(0,0,0,.5)}
+.callout.show{opacity:1;transform:none}
+.rack{display:flex;gap:8px;justify-content:center;align-items:center}
+.rack i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a5a,var(--ball) 55%,#a63b06);border:1px solid #5a1f00;position:relative}
+.rack i.mb{background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0);border-color:#7a5b00;width:22px;height:22px;vertical-align:0}
+.rack i.used{opacity:.18}
+.rack i.made::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--good)}
+.racklabel{text-align:center;font-size:13px;color:var(--muted);font-weight:600}
+.meter{position:relative;height:34px;border-radius:10px;background:linear-gradient(90deg,#3a1220,#2a1d33 30%,#2a1d33 70%,#3a1220);border:1px solid var(--line);overflow:hidden}
+.meter .zone{position:absolute;top:0;bottom:0;background:rgba(61,220,132,.35);border-left:2px solid var(--good);border-right:2px solid var(--good)}
+.meter .perfect{position:absolute;top:0;bottom:0;background:var(--good)}
+.meter .needle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2.5px;background:var(--chalk);border-radius:3px;box-shadow:0 0 10px #fff}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.results div{background:var(--panel-2);border-radius:12px;padding:10px 4px;border:1px solid var(--line)}
+.results b{display:block;font-family:var(--font-display);font-weight:900;font-size:30px;font-variant-numeric:tabular-nums}
+.results span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+
+/* coach */
+.chat{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;border-radius:16px;padding:12px 14px}
+.msg.me{align-self:flex-end;background:var(--ball);color:#1b0a00;font-weight:600;border-bottom-right-radius:4px}
+.msg.coach{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px;display:flex;flex-direction:column;gap:8px}
+.msg.coach p{margin:0}
+.msg.coach .lab{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);display:block;margin-bottom:2px}
+.msg.coach .say{background:var(--panel-2);border-radius:10px;padding:8px 10px;font-weight:600}
+.ask{display:flex;gap:8px;position:sticky;bottom:calc(80px + env(safe-area-inset-bottom,0px));background:var(--ink);padding-block:8px}
+.ask input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;color:var(--chalk);font:inherit;font-size:16px}
+.ask button{border:0;background:var(--ball);color:#1b0a00;border-radius:12px;padding:0 16px;font-family:var(--font-display);font-weight:900;font-size:18px;text-transform:uppercase}
+
+/* player cards */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pcard{perspective:900px;background:none;border:0;padding:0;text-align:left;aspect-ratio:3/4.3;max-width:100%}
+.pcard .in{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.pcard.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.front{display:flex;flex-direction:column;justify-content:flex-end;padding:12px;background:var(--panel)}
+.front canvas{position:absolute;inset:0;width:100%;height:100%}
+.front .meta{position:relative;z-index:1}
+.front .tier{position:absolute;top:10px;left:10px;z-index:1;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 8px;color:var(--gold)}
+.front .tier.rise{color:var(--good)}
+.front h3{font-size:22px;line-height:.95}
+.front .team{font-size:13px;color:var(--chalk);opacity:.85;font-weight:600}
+.back{transform:rotateY(180deg);background:var(--panel-2);padding:12px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35;overflow:auto}
+.back b{font-family:var(--font-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);font-weight:800}
+.back p{margin:0 0 4px}
+.detail{display:flex;flex-direction:column;gap:12px}
+.detail dl{margin:0;display:grid;gap:12px}
+.detail dt{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--wood)}
+.detail dd{margin:2px 0 0}
+
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(11,18,32,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs nav{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tab{background:none;border:0;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);position:relative}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--ball)}
+.tab .badge-dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--ball)}
+
+/* toast + modal */
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:40;background:var(--chalk);color:var(--ink);font-weight:700;border-radius:999px;padding:10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .3s cubic-bezier(.2,.8,.2,1);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,8,15,.35);display:grid;place-items:start center;padding:72px 24px 24px;pointer-events:none}
+.modal .box{pointer-events:auto}
+button,.opt,.cta,.tab{touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#errbar{position:relative;z-index:60;margin:8px 16px;padding:10px 12px;background:#5a0f0a;color:#fff;border:2px solid #ff6b5a;font:13px/1.35 var(--font-body);display:none;word-break:break-word}
+#errbar.show{display:block}
+.modal .box{max-width:360px;width:100%;text-align:center;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--gold);border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.modal .box .medal{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--gold);color:var(--gold);background:radial-gradient(circle at 35% 30%,#3a2e10,#1c1608);box-shadow:0 0 40px rgba(255,201,74,.35)}
+.modal .box .medal svg{width:52px;height:52px}
+.modal h2{font-size:38px}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.sync{font-size:12px;color:var(--muted);text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Arcade theme (from the mood board: 16-bit fighters, pixel hoops, invader-era neon, real ball leather) ===== */
+:root{
+  --ink:#0b0a1f; --panel:#151338; --panel-2:#1f1b4f; --line:#3d3790;
+  --chalk:#f5f2ff; --muted:#aaa6da;
+  --wood:#3ef0ff;   /* label cyan */
+  --wood-2:#ff3ea5; /* neon pink */
+  --ball:#ff6b1a; --gold:#ffe14a; --good:#7cff4f; --bad:#ff4d6d;
+  --pink:#ff3ea5;
+  --font-display:"Press Start 2P",ui-monospace,"Courier New",monospace;
+  --px:4px;
+  --notch:polygon(0 var(--px),var(--px) var(--px),var(--px) 0,calc(100% - var(--px)) 0,calc(100% - var(--px)) var(--px),100% var(--px),100% calc(100% - var(--px)),calc(100% - var(--px)) calc(100% - var(--px)),calc(100% - var(--px)) 100%,var(--px) 100%,var(--px) calc(100% - var(--px)),0 calc(100% - var(--px)));
+}
+body{background-color:var(--ink);background-image:
+  radial-gradient(2px 2px at 23px 41px,rgba(255,255,255,.55) 50%,transparent 51%),
+  radial-gradient(2px 2px at 87px 13px,rgba(62,240,255,.5) 50%,transparent 51%),
+  radial-gradient(2px 2px at 141px 97px,rgba(255,255,255,.35) 50%,transparent 51%),
+  radial-gradient(2px 2px at 61px 151px,rgba(255,62,165,.45) 50%,transparent 51%),
+  radial-gradient(2px 2px at 171px 177px,rgba(255,255,255,.4) 50%,transparent 51%);
+  background-size:190px 190px;background-attachment:fixed}
+h1,h2,h3{line-height:1.35;letter-spacing:0}
+h2{font-size:18px;font-weight:400}
+h3{font-size:12px;font-weight:400;letter-spacing:.02em}
+.mark{font-size:15px;font-weight:400;gap:10px}
+.mark svg.oldball{display:none}
+.mark .pxball{width:24px;height:24px;image-rendering:pixelated}
+.eyebrow{color:var(--wood)}
+.board,.card,.chal,.stage,.line,.why,.opt,.msg.coach,.face,.modal .box,.results div,.score{border-radius:0;clip-path:var(--notch)}
+.board,.card,.chal,.line,.why,.opt,.msg.coach,.face,.results div{border-width:2px}
+.pill,.chip,.btn-s,.ask input,.ask button,.meter,.xpbar,.msg,.cta,.toast{border-radius:0}
+.board{background:linear-gradient(180deg,#241d63,#151338 70%);border-color:var(--pink)}
+.board::after{display:none}
+.board::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.22) 2px 3px);z-index:2}
+.lvl-num{font-family:var(--font-display);font-weight:400;font-size:9px;letter-spacing:.06em;color:var(--wood)}
+.level-name{font-size:24px;font-weight:400;line-height:1.3;margin-top:8px;background:linear-gradient(180deg,#fff6a8 0,var(--gold) 35%,var(--ball) 70%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #2a0b3d)}
+.streak b{font-family:var(--font-display);font-size:30px;font-weight:400;line-height:1;color:var(--ball);text-shadow:3px 3px 0 #2a0b3d}
+.streak span{font-size:11px;color:var(--muted)}
+.xpbar{height:18px;border:2px solid var(--chalk);background:#2a0b1f;padding:2px}
+.xpbar i{border-radius:0;background:linear-gradient(180deg,#fff6a8,var(--gold) 40%,#e8a400);position:relative}
+.xpbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(11,10,31,.55) 10px 12px);pointer-events:none}
+.xpmeta{font-family:var(--font-display);font-size:9px;line-height:1.6}
+.timeout .dot{border-radius:0}
+.chal .num{border-radius:0;font-size:13px;font-weight:400}
+.chal.done .num{color:#0b2a05}
+.chal .go{font-size:10px;font-weight:400}
+.cta{font-size:14px;font-weight:400;letter-spacing:.02em;line-height:1.4;box-shadow:0 6px 0 #a2370a,inset 0 -4px 0 rgba(0,0,0,.15),inset 0 4px 0 rgba(255,255,255,.25)}
+.cta:active{box-shadow:0 2px 0 #a2370a}
+.cta.ghost{box-shadow:0 6px 0 #0b0a1f;border:2px solid var(--line)}
+.badge .medal{border-radius:0;clip-path:var(--notch);border-style:solid}
+.badge.on .medal{border-color:var(--gold);background:#2a2208;box-shadow:none}
+.story .tag{font-size:9px;font-weight:400;line-height:1.6;color:var(--pink)}
+.story h3{font-family:var(--font-body);font-size:22px;font-weight:700;text-transform:none;line-height:1.2}
+.score{font-family:var(--font-display);font-size:11px;font-weight:400;gap:14px}
+.score em{font-size:9px;color:var(--wood)}
+.slang b{color:var(--wood)}
+.statbig{font-size:34px;font-weight:400;line-height:1.1;text-shadow:4px 4px 0 var(--pink)}
+.cal-row{grid-template-columns:86px 1fr}
+.cal-row b{font-size:10px;font-weight:400;line-height:1.6;color:var(--wood)}
+.why b{font-size:14px;font-weight:400}
+.qprog i{border-radius:0;height:8px}
+.mb{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 15%,85% 15%,85% 30%,100% 30%,100% 70%,85% 70%,85% 85%,70% 85%,70% 100%,30% 100%,30% 85%,15% 85%,15% 70%,0 70%,0 30%,15% 30%,15% 15%,30% 15%);border:0}
+.diff{font-family:var(--font-display);font-size:9px;font-weight:400;color:var(--wood)}
+.stage{border:2px solid var(--wood)}
+.stage canvas{image-rendering:pixelated;image-rendering:crisp-edges}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+.hud .clock{font-family:var(--font-display);font-size:18px;font-weight:400;border-radius:0;padding:6px 8px;line-height:1;color:#ff4d6d;border:2px solid #3a1020}
+.hud .pts{font-family:var(--font-display);font-size:22px;font-weight:400;color:var(--gold);text-shadow:3px 3px 0 #2a0b3d}
+.hud .pts small{font-size:8px;margin-top:6px;color:var(--chalk)}
+.callout{font-size:22px;font-weight:400;z-index:3;text-shadow:3px 3px 0 var(--pink),-2px -2px 0 #2a0b3d}
+.rack i{border-radius:0;clip-path:polygon(30% 0,70% 0,70% 15%,85% 15%,85% 30%,100% 30%,100% 70%,85% 70%,85% 85%,70% 85%,70% 100%,30% 100%,30% 85%,15% 85%,15% 70%,0 70%,0 30%,15% 30%,15% 15%,30% 15%);border:0;
+  background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.22) 0 1px,transparent 1.2px) 0 0/4px 4px,radial-gradient(circle at 35% 30%,#ff9a5a,var(--ball) 55%,#a63b06)}
+.rack i.mb{background:conic-gradient(var(--gold) 0 25%,#fff 0 50%,var(--gold) 0 75%,#fff 0)}
+.rack i.made{outline:2px solid var(--good);outline-offset:2px}
+.rack i.made::after{display:none}
+.racklabel{font-family:var(--font-display);font-size:9px;line-height:1.6;color:var(--wood)}
+.meter{border:2px solid var(--chalk);background:repeating-linear-gradient(90deg,#2a0b3d 0 8px,#24093a 8px 16px)}
+.meter .zone{background:rgba(124,255,79,.3)}
+.meter .needle{border-radius:0;box-shadow:0 0 0 2px #0b0a1f}
+.results b{font-family:var(--font-display);font-size:16px;font-weight:400;line-height:1.6}
+.msg.me{background:var(--pink);color:#fff;border-radius:0}
+.msg.coach .lab{font-size:9px;font-weight:400;color:var(--wood)}
+.msg.coach .say{border-radius:0;border-left:4px solid var(--gold)}
+.ask button{font-size:12px;font-weight:400}
+.front canvas{image-rendering:pixelated}
+.front .tier{border-radius:0;font-family:var(--font-display);font-size:7px;font-weight:400;letter-spacing:0;line-height:1.6}
+.front h3{font-size:11px;line-height:1.5;text-shadow:2px 2px 0 #000}
+.back b,.detail dt{font-family:var(--font-display);font-size:8px;font-weight:400;letter-spacing:0;line-height:1.8;color:var(--wood)}
+.detail h3{font-size:15px!important}
+.tab{font-size:10px}
+.tab.on{color:var(--gold)}
+.tab .badge-dot{border-radius:0;background:var(--pink)}
+.modal .box{border:2px solid var(--pink)}
+.modal .box .medal{border-radius:0;clip-path:var(--notch);background:#2a2208;box-shadow:none}
+.modal h2{font-size:20px;color:var(--gold);text-shadow:3px 3px 0 var(--pink)}
+.toast{font-weight:700;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--pink)}
+.sec-head .muted.small{font-family:var(--font-display);font-size:10px}
+
+.teamcard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:linear-gradient(135deg,#22223a,#14132e);border:2px solid #c4c4d4;padding:14px;clip-path:var(--notch);position:relative}
+.teamcard::after{content:"\203A";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--muted)}
+.tc-top{display:flex;justify-content:space-between;align-items:center;padding-right:18px}
+.tc-rec{font-family:var(--font-display);font-size:12px;color:var(--gold)}
+.tc-name{font-weight:700;font-size:18px}
+.tc-row{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:14px;padding-right:22px}
+.tc-row b{font-family:var(--font-display);font-weight:400;font-size:8px;line-height:2.2;color:var(--wood)}
+.team-board{border-color:#c4c4d4;background:linear-gradient(180deg,#26263f,#151338 75%)}
+.form{position:relative;z-index:1;display:flex;gap:6px;align-items:center;margin-top:12px}
+.form .f{width:26px;height:26px;display:grid;place-items:center;font-family:var(--font-display);font-size:10px}
+.form .f.w{background:var(--good);color:#0b2a05}.form .f.l{background:var(--bad);color:#2a0510}
+.wstat{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.wstat span{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.wstat b{font-family:var(--font-display);font-weight:400;font-size:16px;color:var(--chalk);margin-right:4px}
+.wstat em{flex-basis:100%;font-style:normal;font-size:12px;color:var(--muted)}
+.predict{display:flex;flex-direction:column;gap:12px}
+.matchup{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:var(--font-display);font-size:13px}
+.matchup em{font-style:normal;font-size:9px;color:var(--pink)}
+.pks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pk{background:var(--panel-2);border:2px solid var(--line);padding:12px 8px;font-weight:700;font-size:15px}
+.pk.on{border-color:var(--gold);background:#2a2208;color:var(--gold)}
+.pk[disabled]{cursor:default;opacity:.85}
+.resgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.resgrid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.resgrid input{background:var(--panel-2);border:2px solid var(--line);color:var(--chalk);font:inherit;font-size:16px;padding:10px;min-width:0}
+.recap summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.recap summary::-webkit-details-marker{display:none}
+.recap summary h3{font-family:var(--font-body);font-size:20px;font-weight:700;text-transform:none;line-height:1.2}
+.recap .tag{font-family:var(--font-display);font-size:9px;line-height:1.6;color:var(--pink)}
+.recap[open] summary h3::after{content:""}
+.sum{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.tab{font-size:9px;letter-spacing:.02em}
+.tab svg{width:22px;height:22px}
+
+/* ===== Court theme: night-game hardwood, painted lines, leather ball, jumbotron ===== */
+body{background-color:#120d1c;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22520%22 height=%22900%22 viewBox=%220 0 520 900%22 fill=%22none%22 stroke=%22%23f3efe6%22 stroke-opacity=%22.07%22 stroke-width=%224%22%3E%3Crect x=%2210%22 y=%2210%22 width=%22500%22 height=%22880%22/%3E%3Cline x1=%2210%22 y1=%22450%22 x2=%22510%22 y2=%22450%22/%3E%3Ccircle cx=%22260%22 cy=%22450%22 r=%2270%22/%3E%3Ccircle cx=%22260%22 cy=%22450%22 r=%2222%22/%3E%3Crect x=%22180%22 y=%2210%22 width=%22160%22 height=%22190%22/%3E%3Ccircle cx=%22260%22 cy=%22200%22 r=%2260%22/%3E%3Cpath d=%22M40 10v90a220 220 0 0 0 440 0V10%22/%3E%3Crect x=%22180%22 y=%22700%22 width=%22160%22 height=%22190%22/%3E%3Ccircle cx=%22260%22 cy=%22700%22 r=%2260%22/%3E%3Cpath d=%22M40 890v-90a220 220 0 0 1 440 0v90%22/%3E%3C/svg%3E"),
+  repeating-linear-gradient(90deg,rgba(255,150,70,.045) 0 37px,rgba(0,0,0,.22) 37px 39px),
+  repeating-linear-gradient(180deg,transparent 0 160px,rgba(0,0,0,.12) 160px 162px),
+  linear-gradient(180deg,#1b1226,#120d1c 60%,#1a1118);
+  background-size:min(520px,100%) auto,auto,78px 320px,auto;background-position:top center,0 0,0 0,0 0;background-repeat:no-repeat,repeat,repeat,no-repeat;background-attachment:fixed}
+body::before{background:#120d1c}
+.top{background:linear-gradient(180deg,#120d1c 80%,rgba(18,13,28,.85));border-bottom:2px solid rgba(243,239,230,.35);margin-bottom:6px}
+.sec-head h3,.stack > div > h3,.card > h3:first-child{display:flex;align-items:center;gap:8px}
+.sec-head h3::before,.stack > div > h3::before{content:"";flex:none;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 8%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%23ff6b1a%22 d=%22M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z%22/%3E%3Cpath fill=%22%234a1a00%22 d=%22M3 0h1v8H3zM0 4h8v1H0z%22 opacity=%22.7%22/%3E%3Cpath fill=%22%23ffb27a%22 d=%22M2 1h1v1H2zM1 2h1v1H1z%22/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated}
+.cta{color:#2a0d00;text-shadow:0 1px 0 rgba(255,255,255,.25);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 60%22 preserveAspectRatio=%22none%22 fill=%22none%22 stroke=%22%235a1f00%22 stroke-opacity=%22.55%22 stroke-width=%222.5%22%3E%3Cpath d=%22M0 30H400%22/%3E%3Cpath d=%22M200 0V60%22/%3E%3Cpath d=%22M70 0C110 20 110 40 70 60%22/%3E%3Cpath d=%22M330 0C290 20 290 40 330 60%22/%3E%3C/svg%3E") center/100% 100% no-repeat,radial-gradient(rgba(70,20,0,.28) 1px,transparent 1.5px) 0 0/5px 5px,linear-gradient(180deg,#ff944d,#ff6b1a 55%,#e0560c)}
+.cta.ghost{background:linear-gradient(180deg,#3a2a1f,#21160f);color:var(--chalk);text-shadow:none}
+.cta[disabled]{opacity:.55}
+.board{background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(180deg,#1e1838,#100c22 80%);border-color:rgba(243,239,230,.6)}
+.board::before{background:none}
+.board::after{display:block;content:"";position:absolute;right:-6px;bottom:-14px;width:120px;height:120px;border:0;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22 fill=%22none%22 stroke=%22%23f3efe6%22 stroke-opacity=%22.16%22 stroke-width=%223%22%3E%3Crect x=%2220%22 y=%226%22 width=%2280%22 height=%2254%22/%3E%3Crect x=%2245%22 y=%2230%22 width=%2230%22 height=%2222%22/%3E%3Cellipse cx=%2260%22 cy=%2262%22 rx=%2226%22 ry=%226%22 stroke=%22%23ff6b1a%22 stroke-opacity=%22.45%22 stroke-width=%224%22/%3E%3Cpath d=%22M34 62l8 40M46 64l4 38M60 66v36M74 64l-4 38M86 62l-8 40M38 78h44M42 92h36%22/%3E%3C/svg%3E") center/contain no-repeat;z-index:0}
+.team-board::after{display:none}
+.streak b{background:#000;color:#ff3b2f;padding:6px 8px 4px;border:2px solid #3a1020;display:inline-block;text-shadow:0 0 8px rgba(255,59,47,.6)}
+.card,.chal,.line,.why,.opt,.msg.coach,.results div{border-color:rgba(243,239,230,.28)}
+.card,.chal{background:linear-gradient(180deg,rgba(30,22,48,.92),rgba(20,15,34,.92))}
+.chal .num{width:42px;height:44px;border:0;clip-path:polygon(22% 0,38% 0,42% 8%,58% 8%,62% 0,78% 0,80% 22%,100% 30%,100% 100%,0 100%,0 30%,20% 22%);background:#3a3060;color:var(--chalk);padding-top:10px;place-items:start center;display:grid}
+.chal.done .num{background:var(--good);color:#0b2a05}
+.chal .go{color:var(--ball)}
+.opt.right::after{content:" · SWISH";font-family:var(--font-display);font-size:9px;color:var(--good)}
+.opt.wrong::after{content:" · BRICK";font-family:var(--font-display);font-size:9px;color:var(--bad)}
+.badge .medal{clip-path:none;border-radius:50%;border-style:dashed;background:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.4px) 0 0/5px 5px,var(--panel)}
+.badge.on .medal{border-style:solid;background:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.4px) 0 0/5px 5px,radial-gradient(circle at 35% 30%,#ff9a5a,#ff6b1a 55%,#a63b06);color:#2a0d00;border-color:var(--gold)}
+.badge.on .medal svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.3))}
+.tabs{background:rgba(18,13,28,.97);border-top:3px solid var(--ball);box-shadow:0 -2px 0 rgba(243,239,230,.35)}
+.tab.on{color:var(--ball)}
+.tab.on::before{content:"";position:absolute;top:-3px;left:30%;right:30%;height:3px;background:var(--gold)}
+.teamcard{background:linear-gradient(135deg,#2b2b3d,#17162a);border-color:#c4c4d4}
+.ballwait{display:inline-block;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 8 8%22 shape-rendering=%22crispEdges%22%3E%3Cpath fill=%22%23ff6b1a%22 d=%22M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z%22/%3E%3Cpath fill=%22%234a1a00%22 d=%22M3 0h1v8H3zM0 4h8v1H0z%22 opacity=%22.7%22/%3E%3Cpath fill=%22%23ffb27a%22 d=%22M2 1h1v1H2zM1 2h1v1H1z%22/%3E%3C/svg%3E") center/contain no-repeat;image-rendering:pixelated;vertical-align:-2px;margin-right:8px;animation:bounce .6s cubic-bezier(.3,0,.7,1) infinite alternate}
+.streak{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+@keyframes bounce{from{transform:translateY(-8px)}to{transform:translateY(2px) scaleY(.85)}}
+
+/* ===== Hardwood floor (replaces the blue backdrop) ===== */
+:root{
+  --ink:#1a110b; --panel:#21160f; --panel-2:#2e2017; --line:#5e4433;
+  --chalk:#fff8ee; --muted:#e6cfb4;
+}
+body{background-color:#9a5b2b;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22520%22 height=%221000%22 viewBox=%220 0 520 1000%22 fill=%22none%22 stroke=%22%23fff8ee%22 stroke-opacity=%22.55%22 stroke-width=%225%22%3E%3Crect x=%22160%22 y=%220%22 width=%22200%22 height=%22210%22 fill=%22%23b3261e%22 fill-opacity=%22.55%22 stroke=%22none%22/%3E%3Crect x=%22160%22 y=%22790%22 width=%22200%22 height=%22210%22 fill=%22%23b3261e%22 fill-opacity=%22.55%22 stroke=%22none%22/%3E%3Ccircle cx=%22260%22 cy=%22500%22 r=%2280%22 fill=%22%23b3261e%22 fill-opacity=%22.45%22/%3E%3Crect x=%2212%22 y=%22-10%22 width=%22496%22 height=%221020%22/%3E%3Cline x1=%2212%22 y1=%22500%22 x2=%22508%22 y2=%22500%22/%3E%3Ccircle cx=%22260%22 cy=%22500%22 r=%2280%22/%3E%3Ccircle cx=%22260%22 cy=%22500%22 r=%2226%22/%3E%3Crect x=%22160%22 y=%22-10%22 width=%22200%22 height=%22220%22/%3E%3Ccircle cx=%22260%22 cy=%22210%22 r=%2270%22/%3E%3Cpath d=%22M40 -10v110a220 220 0 0 0 440 0V-10%22/%3E%3Crect x=%22160%22 y=%22790%22 width=%22200%22 height=%22220%22/%3E%3Ccircle cx=%22260%22 cy=%22790%22 r=%2270%22/%3E%3Cpath d=%22M40 1010V900a220 220 0 0 1 440 0v110%22/%3E%3C/svg%3E"),
+  repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 30px,rgba(60,25,5,.35) 30px 32px),
+  repeating-linear-gradient(90deg,rgba(255,220,170,.10) 0 64px,rgba(0,0,0,.08) 64px 96px,rgba(255,200,140,.06) 96px 128px),
+  repeating-linear-gradient(180deg,transparent 0 210px,rgba(60,25,5,.28) 210px 212px),
+  linear-gradient(180deg,#b06c34,#9a5b2b 45%,#8a4f24);
+  background-size:min(520px,100%) auto,auto,auto,64px 424px,auto;
+  background-position:top center,0 0,0 0,0 0,0 0;background-repeat:repeat-y,repeat,repeat,repeat,no-repeat;background-attachment:fixed}
+body::before{background:#1a110b}
+.top{background:linear-gradient(180deg,#1a110b 85%,rgba(26,17,11,.9));border-bottom:3px solid #fff8ee;margin-inline:calc(-1 * max(16px, env(safe-area-inset-left, 0px)));padding-inline:max(16px, env(safe-area-inset-left, 0px))}
+.view > div:first-child h2,.view > div:first-child .eyebrow,.sec-head h3,.sec-head .muted,.stack > div > h3,.stack > div > p,.side,.racklabel,.src,.sync,#bhow,.view > p.muted,.view > p.small{text-shadow:0 2px 0 rgba(40,15,0,.75),0 0 10px rgba(40,15,0,.6)}
+.eyebrow,.racklabel{color:#fff1a8}
+.muted{color:var(--muted)}
+.src a{color:#fff1d6}
+.card,.chal{background:linear-gradient(180deg,rgba(33,22,15,.95),rgba(26,17,11,.95))}
+.card,.chal,.line,.why,.opt,.msg.coach,.results div{border-color:rgba(255,248,238,.45)}
+.line{background:rgba(46,32,23,.95)}
+.opt{background:rgba(33,22,15,.95)}
+.board{background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.4px) 0 0/4px 4px,linear-gradient(180deg,#14100e,#0a0807 85%);border-color:#fff8ee}
+.teamcard{background:linear-gradient(135deg,#2b2b33,#141418)}
+.chal .num{background:#5e4433}
+.side{color:var(--chalk)}
+.tabs{background:rgba(26,17,11,.97)}
+.ask{background:transparent}
+.pk{background:var(--panel-2)}
+.badge small{color:var(--chalk);text-shadow:0 1px 0 rgba(40,15,0,.8)}
+.badge .medal{background:radial-gradient(rgba(0,0,0,.25) 1px,transparent 1.4px) 0 0/5px 5px,#21160f}
+
+/* ===== UI fixes pass (review of Nov 23) ===== */
+:root{ --wood:#ffc25a; --wood-2:#ff6b1a; --pink:#b3261e; }
+/* 1. scoreboard strip behind page titles */
+.view > div:first-child:not(.board), .view > .sec-head:first-child{background:linear-gradient(180deg,rgba(20,13,8,.94),rgba(26,17,11,.94));border:2px solid rgba(255,248,238,.45);border-left:6px solid var(--ball);padding:12px 14px;clip-path:var(--notch);text-shadow:none}
+.view > div:first-child:not(.board) *, .view > .sec-head:first-child *{text-shadow:none}
+/* 2. pixel font only for titles + big numbers */
+.lvl-num,.xpmeta,.story .tag,.score em,.cal-row b,.diff,.racklabel,.msg.coach .lab,.front .tier,.back b,.detail dt,.tc-row b,.tc-rec,.matchup em,.recap .tag,.sec-head .muted.small,.chal .go,.hud .pts small,.opt.right::after,.opt.wrong::after{font-family:var(--font-body)!important;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.lvl-num{font-size:12px}.xpmeta{font-size:12px}.story .tag,.recap .tag{font-size:12px}.score em{font-size:11px}.cal-row b{font-size:13px;line-height:1.3}
+.diff{font-size:12px}.racklabel{font-size:13px}.msg.coach .lab{font-size:11px}.front .tier{font-size:10px}.back b,.detail dt{font-size:11px}
+.tc-row b{font-size:11px;line-height:1.6}.tc-rec{font-size:13px}.matchup em{font-size:11px}.sec-head .muted.small{font-size:13px}.chal .go{font-size:13px}
+.opt.right::after,.opt.wrong::after{font-size:11px}
+.score{font-family:var(--font-body);font-weight:800;font-size:16px}
+h3{font-size:13px}
+.eyebrow{color:var(--wood)}
+/* 4. quiz result sheet */
+.sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:24;max-width:520px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left,0px)) 16px;background:linear-gradient(180deg,#2e2017,#1a110b);border-top:3px solid var(--ball);box-shadow:0 -12px 30px rgba(0,0,0,.45);animation:sheetUp .25s cubic-bezier(.2,.8,.2,1)}
+.sheet .why{clip-path:none;border:0;background:transparent;padding:0}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.view:has(#fb.sheet){padding-bottom:220px}
+/* 5. toast above the tab bar */
+.toast{top:auto;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:transform .25s,opacity .25s;box-shadow:4px 4px 0 var(--ball);pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+/* 6. calmer palette */
+.board{border-color:rgba(255,248,238,.7)}
+.modal .box{border-color:var(--gold)}
+.modal h2{text-shadow:3px 3px 0 #7a2a00}
+.callout{text-shadow:3px 3px 0 #7a2a00,-2px -2px 0 #1a110b}
+.statbig{text-shadow:4px 4px 0 #7a2a00}
+.msg.me{background:var(--ball);color:#2a0d00}
+.tab .badge-dot{background:var(--gold);width:9px;height:9px}
+/* 7. five tabs + Learn segmented control */
+.tabs nav{grid-template-columns:repeat(5,1fr)}
+.tab{font-size:11px;letter-spacing:.04em}
+.tab svg{width:24px;height:24px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid rgba(255,248,238,.45);background:rgba(20,13,8,.9)}
+.seg button{background:none;border:0;padding:11px 8px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--ball);color:#2a0d00}
+/* 8. header captions */
+.pill{padding:4px 10px;gap:7px}
+.pv{display:flex;flex-direction:column;line-height:1.05}
+.pv small{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* 9. player cards */
+.front .meta h3{font-size:15px;line-height:1.3}
+.front .team{font-size:12px;line-height:1.35;margin-top:4px}
+.fliphint{position:absolute;top:10px;right:10px;z-index:1;font-size:11px;font-weight:800;background:rgba(0,0,0,.6);color:var(--chalk);padding:3px 7px;letter-spacing:.04em}
+.front canvas{inset:0 0 auto 0;height:100%}
+/* 10. onboarding */
+.onboard{gap:14px}
+.obnum{width:64px;height:68px;display:grid;place-items:center;padding-top:14px;font-family:var(--font-display);font-size:22px;background:var(--ball);color:#2a0d00;clip-path:polygon(22% 0,38% 0,42% 8%,58% 8%,62% 0,78% 0,80% 22%,100% 30%,100% 100%,0 100%,0 30%,20% 22%)}
+.dots{display:flex;gap:8px}.dots i{width:10px;height:10px;background:var(--line)}.dots i.on{background:var(--gold)}
+.linkbtn{background:none;border:0;color:var(--muted);font-weight:700;text-decoration:underline;padding:4px}
+
+body:has(#fb.sheet) .toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
+.qtext{background:linear-gradient(180deg,rgba(33,22,15,.95),rgba(26,17,11,.95));border:2px solid rgba(255,248,238,.45);padding:14px;clip-path:var(--notch)}
+.view > .diff{display:inline-block;align-self:flex-start;background:rgba(20,13,8,.9);padding:4px 8px}
+.view > .qprog{background:rgba(20,13,8,.6);padding:4px}
+
+html{scroll-padding-top:72px;scroll-padding-bottom:110px}
+.pks.need{outline:2px dashed var(--gold);outline-offset:3px;animation:nudge .3s}
+@keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.donebar{margin:0;text-align:center;font-weight:800;background:rgba(20,13,8,.9);border:2px solid var(--good);color:var(--good);padding:12px}
+.chat{padding-bottom:8px}
+
+.rack{background:rgba(20,13,8,.88);padding:8px;border:2px solid rgba(255,248,238,.3)}
+.racklabel{background:rgba(20,13,8,.88);align-self:center;padding:4px 10px}
+#ghint{background:rgba(20,13,8,.88);padding:10px;color:var(--chalk)}
+
+.fbcard{border:2px solid var(--gold);background:linear-gradient(180deg,#2e2017,#1a110b);padding:14px;clip-path:var(--notch);animation:in .2s ease-out}
+.fbcard .why{clip-path:none;border:0;background:transparent;padding:0;cursor:pointer}
+.fbcard .why::after{content:"Tap to continue";display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.opts .opt[disabled]{opacity:.75}
+.opts .opt.right[disabled],.opts .opt.wrong[disabled]{opacity:1}
+/* ===== Watch layer ===== */
+.vid{background:var(--panel-2);border:1px solid var(--line);padding:12px;display:grid;grid-template-columns:64px 1fr;gap:10px 12px;align-items:start;clip-path:var(--notch)}
+.vid .scr{grid-row:span 2;width:64px;height:48px;background:#0d0906;border:2px solid var(--wood);display:grid;place-items:center;position:relative;text-decoration:none}
+.vid .scr::after{content:"";border-left:16px solid var(--wood);border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.vid .scr::before{content:"";position:absolute;inset:3px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px)}
+.vid .vt b{display:block;font-size:15px;line-height:1.3}
+.vid .vt span{font-size:12px;color:var(--muted)}
+.vid .look{grid-column:2;margin:0;font-size:14px;line-height:1.45}
+.vid .look b{color:var(--wood)}
+.vid .row{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.vid a.btn-s{text-decoration:none;color:var(--chalk);display:inline-flex;align-items:center;gap:6px}
+.vid a.btn-s.watch{background:var(--pink);border-color:var(--pink);color:#fff}
+.vid .frame{grid-column:1/-1;aspect-ratio:16/9;width:100%;border:0;background:#000}
+.vid .fhint{grid-column:1/-1;margin:0;font-size:12px;color:var(--muted)}
+.quote{background:var(--panel);border-left:4px solid var(--wood);padding:12px 14px;margin:0}
+.quote p{margin:0;font-size:17px;font-weight:700;line-height:1.35}
+.quote footer{margin-top:6px;font-size:13px;color:var(--muted)}
+.quote footer a{color:var(--muted)}
+.watchnote{font-size:12px;color:var(--muted);margin:0}
+
+/* ===== v13 declutter (review of Nov 24) ===== */
+/* 8. dim the court behind content */
+.app::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(22,13,7,.42),rgba(22,13,7,.55));pointer-events:none;z-index:-1}
+/* 6. one-line header */
+.mark{white-space:nowrap;flex:none}
+.top{gap:8px}
+.pills{flex:none}
+@media (max-width:359px){.pv small{display:none}}
+/* 9. section titles stay on one line */
+.sec-head{align-items:center}
+.sec-head h3{white-space:nowrap;font-size:13px}
+.sec-head .muted.small{white-space:nowrap}
+/* 5. home: the next step is the call to action */
+.chal.next{border-color:var(--ball);box-shadow:0 0 0 2px rgba(255,107,26,.35)}
+.chal.next .go{background:var(--ball);color:#2a0d00;padding:6px 10px}
+/* 1. video rail */
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px)) 6px;scroll-padding-inline:max(16px,env(safe-area-inset-left,0px));scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.vcard{flex:0 0 76%;max-width:290px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--chalk);background:linear-gradient(180deg,rgba(33,22,15,.97),rgba(26,17,11,.97));border:2px solid rgba(255,248,238,.45);clip-path:var(--notch);padding:10px}
+.vthumb{position:relative;aspect-ratio:16/9;background:radial-gradient(60% 70% at 50% 45%,#3a2416,#0d0906);border:2px solid var(--wood);display:grid;place-items:center;margin-bottom:4px}
+.vthumb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px)}
+.vthumb::after{content:"";border-left:22px solid var(--wood);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px;position:relative}
+.vthumb.k-reel{border-color:var(--pink)}.vthumb.k-reel::after{border-left-color:var(--pink)}
+.vthumb.k-clip{border-color:var(--gold)}.vthumb.k-clip::after{border-left-color:var(--gold)}
+.vthumb .kind,.vthumb .len{position:absolute;z-index:1;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;line-height:1.4}
+.vthumb .kind{left:6px;top:6px;background:var(--wood);color:#2a0d00}
+.vthumb.k-reel .kind{background:var(--pink);color:#fff}.vthumb.k-clip .kind{background:var(--gold)}
+.vthumb .len{right:6px;bottom:6px;background:rgba(0,0,0,.8);color:var(--chalk);text-transform:none;letter-spacing:0}
+.vcard > b{font-size:15px;line-height:1.25}
+.vcard .vsrc{font-size:12px;color:var(--muted);margin-top:-4px}
+.vcard .vlook{margin:0;font-size:13px;line-height:1.4;color:#eadfcf}
+.vcard .vlook em{font-style:normal;font-weight:800;color:var(--wood)}
+.vcard .vxp{margin-top:auto;padding-top:4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.vcard.seen{border-color:rgba(61,220,132,.6)}
+.vcard.seen .vxp{color:var(--good)}
+.railhint{margin:-6px 0 0;font-size:12px;color:var(--muted)}
+.qrail .quote{flex:0 0 80%;max-width:300px;scroll-snap-align:start;clip-path:var(--notch)}
+/* 3. short stories with Read more */
+.story .clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.story.open .clamp{display:block;-webkit-line-clamp:unset}
+.story .more{display:none;flex-direction:column;gap:10px}
+.story.open .more{display:flex}
+.story .acts{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.morebtn{background:none;border:0;padding:6px 0;font-weight:800;font-size:14px;color:var(--wood)}
+/* 4. collapsible sections */
+.fold > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::after{content:"+";flex:none;font-family:var(--font-display);font-size:16px;color:var(--wood)}
+.fold[open] > summary::after{content:"\2212"}
+.fold.recap > summary{flex-direction:row}
+.fold .sumtxt{display:flex;flex-direction:column;gap:8px}
+.fold .foldbody{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.fold h3{margin:0}
+.sched-more > summary{padding:10px 0 0;font-weight:800;font-size:14px;color:var(--wood)}
+/* 7. coach: question box in the page flow, above the answers */
+.ask{position:static;padding-block:0}
+.seg.seg3{grid-template-columns:1fr 1fr 1fr}.seg.seg3 button{font-size:13px;padding:11px 4px}
+.badges{grid-template-columns:repeat(6,1fr);gap:6px}
+.wk{background:var(--panel);border:2px solid var(--line);clip-path:var(--notch)}
+.wk summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;font-weight:700;cursor:pointer;list-style:none}
+.wk summary::-webkit-details-marker{display:none}
+.wkl{display:flex;flex-direction:column;padding:0 8px 8px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 6px;font-size:15px;color:var(--chalk)}
+.lrow:disabled{color:var(--muted);opacity:.6}
+.lrow .ln{flex:none;width:28px;height:28px;display:grid;place-items:center;border:2px solid var(--line);font-size:12px;font-weight:800}
+.lrow.done .ln{background:var(--good);border-color:var(--good);color:#0b2a05}
+.lback{background:none;border:0;padding:4px 0;color:var(--ball);font-weight:800;font-size:15px}
+.map{margin-top:10px}.map > b{display:block;font-family:var(--font-display);font-size:13px;color:var(--gold);margin-bottom:2px}.map p{margin:6px 0 0;font-size:15px;line-height:1.4}
+.chal.camp .num{font-size:13px}
+.fbcard .lab{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--wood)}
+.fbcard .say{background:var(--panel-2);border-left:4px solid var(--gold);padding:8px 10px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="mark"><svg viewBox="0 0 24 24" aria-hidden="true" class="oldball"><circle cx="12" cy="12" r="10.5" fill="#ff6b1a" stroke="#5a1f00"/><path d="M1.5 12h21M12 1.5v21M4.5 4.8c3 2.2 4.6 4.6 4.6 7.2s-1.6 5-4.6 7.2M19.5 4.8c-3 2.2-4.6 4.6-4.6 7.2s1.6 5 4.6 7.2" fill="none" stroke="#5a1f00" stroke-width="1.2"/></svg>Hoop it</div>
+    <div class="pills">
+      <span class="pill" title="Day streak" aria-label="Day streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 3 2.3 3.4C11 9 11 5 12 2z" fill="#ff6b1a"/></svg><span class="pv"><span id="pStreak">0</span><small>streak</small></span></span>
+      <span class="pill" title="Money balls for today's shootout" aria-label="Money balls"><span class="mb" aria-hidden="true"></span><span class="pv"><span id="pMB">0</span><small>money balls</small></span></span>
+    </div>
+  </header>
+  <main id="view"></main>
+  <div class="sync" id="sync">Saving on this device</div>
+  <div class="sync">Portfolio demo · snapshot of Dec 2, 2026 · <a href="https://github.com/mj20dec/hoop-it" style="color:inherit">About this project</a></div>
+  <div id="errbar" role="alert"></div>
+</div>
+
+<div class="tabs"><nav id="tabs"></nav></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script>
+/* ============ CONTENT (researched Nov 23, 2026) ============ */
+const BRIEF = {
+  date: "2026-12-01",
+  label: "Tuesday, Dec 1 · from Monday night",
+  stories: [
+    { tag: "Your Spurs", title: "No Wemby, no Harper, and the Spurs fall in Milwaukee",
+      score: [["Bucks",132],["Spurs",125]], note: "Final",
+      body: "It was the second night of a back-to-back, so Wemby sat out to manage his lower back, and Dylan Harper rested a sore left hip. Milwaukee led 102-82 after three quarters. The Spurs won the fourth 43-30 and got within five with 58 seconds left on a Julian Champagnie three, but ran out of time. Castle and Champagnie scored 27 each. The Spurs are 17-5 and still lead the West.",
+      slang: [["Back-to-back","Games on two nights in a row. Teams often rest stars on the second night."],["Short-handed","Playing without some of your key players."]],
+      concept: "back-to-back" },
+    { tag: "West race", title: "Houston beats Luka's Lakers for a fourth straight win",
+      score: [["Rockets",110],["Lakers",105]], note: "Final",
+      body: "Alperen Sengun had 27 points and 8 assists, and Amen Thompson added 22. Houston led by one after three, scored the first seven points of the fourth, then used an 11-2 run to go up 13. Luka had 26 and 9 assists. The win pulled the Rockets into a tie for second in the West.",
+      slang: [["Run","A stretch where one team scores a lot more than the other, like 11-2."],["Tie for second","Two teams with the same record, sharing a spot in the standings."]],
+      concept: "standings" },
+    { tag: "Turnaround", title: "The Bucks hit 20 threes and win two in a row for the first time",
+      score: [["Bucks",132],["Spurs",125]], note: "Final",
+      body: "Milwaukee started 1-16, the worst in the East. They've now won three of their last five, and Monday was their first two-game win streak. They made a season-high 20 threes, 14 of them in the first half. The bad news: center Myles Turner hurt his right knee Saturday and will miss at least six weeks.",
+      slang: [["Season-high","The most of anything a team or player has done so far this season."],["Turnaround","A bad team starting to win."]],
+      concept: "three-pointers" }
+  ],
+  stat: { big: "20", unit: "threes by the Bucks against the Spurs",
+    text: "Milwaukee's season high, with 14 of them before halftime. That's how a 4-18 team built a 20-point lead on the West leaders.",
+    explain: "A three is worth 50% more than a two. When a team gets hot from deep, it can outscore a better team fast, and it's hard to come back from." },
+  lines: [
+    { id: "l19", text: "The Spurs rested Wemby on the back-to-back and lost in Milwaukee. I'm not worried, they're still on top of the West.", tip: "Bucks 132, Spurs 125. Harper also sat. Spurs are 17-5." },
+    { id: "l20", text: "Houston's rolling. Sengun outplayed Luka and they beat the Lakers for four straight.", tip: "Rockets 110, Lakers 105. Sengun 27, Luka 26. Rockets tied for second in the West." },
+    { id: "l21", text: "The Bucks hit 20 threes on the Spurs. When a team gets that hot from deep, you just tip your cap.", tip: "'Tip your cap' = admit the other team simply played great." }
+  ],
+  calendar: [
+    ["Wed, Dec 2","Raptors at Spurs, moved up a day because of the Cup (8 PM ET). Watch whether Wemby is back."],
+    ["Fri, Dec 4","NBA Cup quarterfinal: Spurs at Mavericks, 9:30 PM ET. Lose and you're out."],
+    ["Dec 8-11","Cup semis (Dec 8-9), then the final on Dec 11 in Indianapolis."],
+    ["Dec 25","Christmas Day: the Spurs open the slate at the Knicks, a Finals rematch."]
+  ],
+  sources: [
+    ["AP via CBS Sports: Bucks 132, Spurs 125","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_SA@MIL"],
+    ["AP via CBS Sports: Rockets 110, Lakers 105","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_LAL@HOU"]
+  ]
+};
+
+/* Quiz bank. tier 1 = Rookie/Sixth Man, 2 = Starter/All-Star, 3 = MVP/Hall of Famer */
+const QUIZ = [
+  // why it matters (from the brief). day = brief date; questions retire 7 days later
+  {id:"r1",day:"2026-11-23",cat:"results",tier:1,q:"The Heat have won 7 straight. Why does a long winning streak in November matter?",a:["Wins now count the same as April wins for playoff seeding","Streaks earn bonus points in the standings","It guarantees a playoff spot","The NBA gives extra home games"],c:0,why:"Every win counts equally in the standings. Miami beat OKC 123-113 for win No. 7, banking seeding early."},
+  {id:"r2",day:"2026-11-23",cat:"results",tier:2,q:"Karl-Anthony Towns, a center, went 4-for-4 from three. Why is a big man who shoots threes so valuable?",a:["He drags the other center away from the rim, opening the lane","Threes by centers are worth more","It means he can't rebound","Centers aren't allowed in the paint"],c:0,why:"That's spacing. If the opposing big follows KAT out, the paint is empty for drivers."},
+  {id:"r3",day:"2026-11-23",cat:"results",tier:2,q:"Bam Adebayo, a center, had 12 assists against OKC. Why does a passing big man matter?",a:["The offense can run through him, so defenses can't just sag off","Assists by centers count double","It means he didn't score","It's against the rules for centers to pass"],c:0,why:"His 24-15-12 was a triple-double. A big who passes makes every teammate more dangerous."},
+  {id:"r4",day:"2026-11-23",cat:"results",tier:1,q:"Nuggets 151, Bulls 145 in overtime. What does overtime add?",a:["An extra 5 minutes, repeated until someone leads","Sudden death, next basket wins","A free-throw shootout","Nothing, ties are allowed"],c:0,why:"OT is 5 minutes. Extra time is one reason that game reached 296 combined points."},
+  {id:"r5",day:"2026-11-23",cat:"results",tier:3,q:"Josh Hart is a guard who rebounds like a big man. Why does that help the Knicks?",a:["He can grab the rebound and start the fast break himself","Guard rebounds count double","It lets the Knicks play 6 players","It stops the shot clock"],c:0,why:"No outlet pass needed. His triple-double tied him for 2nd in Knicks history, behind Walt Frazier."},
+  {id:"r6",day:"2026-11-23",cat:"results",tier:2,q:"Atlanta opened the 4th quarter on an 18-0 run. What does the other coach usually do during a run?",a:["Call a timeout to stop the momentum and reset","Concede the game","Ask for a jump ball","Nothing, coaches can't intervene"],c:0,why:"Timeouts break runs. Detroit couldn't stop this one, and Atlanta won."},
+  {id:"r7",day:"2026-11-23",cat:"results",tier:2,q:"Golden State beat Boston 88-87. What does a low score like that usually tell you?",a:["Defense, or cold shooting, ruled the night","Both teams were in foul trouble","The game went to overtime","It was a preseason game"],c:0,why:"Most NBA teams score well over 100. A late Draymond Green stop sealed this grinder."},
+  {id:"r10",day:"2026-11-23",cat:"results",tier:1,q:"Wemby had 50 points but sat the last 6 minutes. Why rest a star late in a win?",a:["The game was decided, so resting him cuts injury risk","He fouled out","Stars can only play 42 minutes","It was a punishment"],c:0,why:"Late minutes in a decided game are called garbage time. Bench players finish it."},
+  {id:"r12",day:"2026-11-24",cat:"results",tier:1,q:"Stephon Castle scored 28 while Wemby rested. Why does winning without your best player matter?",a:["It shows depth, which matters over 82 games with injuries","Wins without stars count double","It means Wemby will be traded","It doesn't matter at all"],c:0,why:"Castle had 28, 11 assists and 8 rebounds in a 123-107 win in Sacramento."},
+  {id:"r13",day:"2026-11-24",cat:"results",tier:1,q:"Before Portland, Wemby was listed as questionable. What does that mean?",a:["It's a toss-up, decided close to tip-off","He's definitely out","He's definitely playing","He's suspended"],c:0,why:"He missed Monday with lower back tightness, then played Wednesday and scored 44. Questionable sits between probable and doubtful."},
+  {id:"r14",day:"2026-11-24",cat:"results",tier:2,q:"The Spurs are 8-0 on the road. Why is winning away from home a big deal?",a:["Travel, a hostile crowd and unfamiliar rims make road wins harder","Road wins count double","Home teams start with a lead","The NBA rewards road teams with picks"],c:0,why:"Most teams win far more at home. Unbeaten away this late is rare."},
+  {id:"r15",day:"2026-11-24",cat:"results",tier:2,q:"Portland made 19 threes against Philadelphia. Why is that so hard to beat?",a:["That's 57 points from threes alone, about half a normal game's scoring","Threes stop the shot clock","Each three also gives a free throw","It means the other team can't foul"],c:0,why:"19 × 3 = 57. Portland won 128-111, and the Spurs face them next."},
+  {id:"r16",day:"2026-11-24",cat:"results",tier:3,q:"Julian Champagnie hit 6 threes. How does a shooter like him help Castle and Wemby?",a:["Defenders can't leave him to help, so drivers get room","He takes the other team's best defender out of the game","His threes count as assists","It lets Wemby skip defense"],c:0,why:"That's spacing. He went 6-of-13 from deep for 22 points."},
+  {id:"r17",day:"2026-11-24",cat:"results",tier:3,q:"Minnesota beat Brooklyn 142-116. Late in a blowout like that, who usually plays?",a:["Bench players, in what fans call garbage time","Only the starters","Nobody, the game is stopped","Coaches pick fans from the crowd"],c:0,why:"Stars rest once the game is decided. Jaden McDaniels had already scored 34."},
+  {id:"r18",day:"2026-11-25",cat:"results",tier:2,q:"Jayson Tatum scored 28 in the first half alone. What's a defense's usual answer to a hot scorer?",a:["Send a second defender at him (a double team)","Foul him on every possession","Leave him open","Switch to a zone with 4 players"],c:0,why:"Doubling forces the ball out of his hands. Tatum still finished with 41, and Boston visits the Spurs Sunday."},
+  {id:"r19",day:"2026-11-25",cat:"results",tier:1,q:"Dallas is 3-0 in its NBA Cup group. What does winning the group earn?",a:["A spot in the 8-team knockout round in December","An automatic playoff spot","A higher draft pick","Nothing, the group is for fun"],c:0,why:"The 6 group winners plus one wild card per conference reach the knockouts. Dallas beat Denver 120-101."},
+  {id:"r20",day:"2026-11-25",cat:"results",tier:2,q:"Dallas outscored Denver 35-7 on fast breaks. What usually creates fast-break points?",a:["Turnovers and misses that let a team run before the defense sets","Free throws","Timeouts","Jump balls"],c:0,why:"Run before the defense is back and you get easy layups. Dallas also won the paint 68-38."},
+  {id:"r21",day:"2026-11-25",cat:"results",tier:3,q:"Detroit held Orlando to 86 points. Is that a lot or a little in today's NBA?",a:["Very little, most teams score well over 100","About average","A lot, it's a record","Scores don't matter in the Cup"],c:0,why:"A great defensive night. Detroit won 104-86 even without Cade Cunningham."},
+  // rules
+  {id:"u1",cat:"rules",tier:1,q:"How long is the NBA shot clock?",a:["24 seconds","30 seconds","35 seconds","20 seconds"],c:0,why:"A team must shoot within 24 seconds, and the ball has to at least hit the rim."},
+  {id:"u2",cat:"rules",tier:1,q:"How many players does each team have on the court?",a:["5","6","4","7"],c:0,why:"Five on five. Usually two guards, two forwards and a center."},
+  {id:"u3",cat:"rules",tier:1,q:"How long is one NBA quarter?",a:["12 minutes","10 minutes","15 minutes","20 minutes"],c:0,why:"Four 12-minute quarters (college uses two 20-minute halves)."},
+  {id:"u4",cat:"rules",tier:1,q:"How many personal fouls before a player fouls out?",a:["6","5","4","7"],c:0,why:"Six fouls and you're done for the night (college is five)."},
+  {id:"u5",cat:"rules",tier:2,q:"A team is 'in the bonus' when...",a:["The other team has 5+ team fouls in the quarter","They lead by 10+","A player hits 3 threes","They have timeouts left"],c:0,why:"It starts on the 5th team foul of a quarter: from then on, every defensive foul means 2 free throws. Offensive fouls never give free throws."},
+  {id:"u6",cat:"rules",tier:2,q:"What is an 'and-one'?",a:["A made shot while fouled, plus a free throw","A one-point win","An extra overtime","A one-handed dunk"],c:0,why:"You score through contact and get one bonus free throw."},
+  {id:"u7",cat:"rules",tier:2,q:"How long does the offense have to get the ball past half court?",a:["8 seconds","5 seconds","10 seconds","24 seconds"],c:0,why:"Eight seconds, or it's a backcourt violation."},
+  {id:"u8",cat:"rules",tier:2,q:"Defensive three seconds means a defender can't...",a:["Stay in the paint 3+ seconds without guarding someone","Foul 3 times in a row","Hold the ball 3 seconds","Shoot within 3 seconds"],c:0,why:"It stops big men from parking under the rim."},
+  {id:"u9",cat:"rules",tier:2,q:"Goaltending is called when a defender...",a:["Blocks a shot on its way down toward the rim","Stands in the paint too long","Grabs the rim after a dunk","Fouls a shooter"],c:0,why:"Once the shot starts falling toward the hoop, it's off limits."},
+  {id:"u10",cat:"rules",tier:3,q:"Which seeds play in the Play-In Tournament?",a:["7 through 10","5 through 8","9 through 12","1 through 4"],c:0,why:"Seeds 7-10 in each conference fight for the last two playoff spots."},
+  {id:"u11",cat:"rules",tier:3,q:"Do NBA Cup group games count in the regular-season standings?",a:["Yes, all except the Cup final","No, none of them","Only the knockout games","Only home games"],c:0,why:"Every Cup game counts as a regular-season game except the championship."},
+  {id:"u12",cat:"rules",tier:3,q:"To win MVP and most major awards, a player must usually play at least...",a:["65 games","50 games","72 games","41 games"],c:0,why:"The 65-game rule (with a few exceptions) started in 2023-24."},
+  {id:"u13",cat:"rules",tier:3,q:"What does a player's plus-minus (+/-) measure?",a:["Point differential while they're on the court","Shots made minus missed","Fouls drawn minus committed","Wins minus losses"],c:0,why:"+8 means their team outscored opponents by 8 while they played."},
+  {id:"u15",cat:"rules",tier:3,q:"Why do players care about the NBA Cup?",a:["The winners split prize money, and the games count in the standings","It replaces the playoffs","The winner gets the No. 1 draft pick","It decides the All-Star teams"],c:0,why:"Every Cup game except the final counts in the standings. This year's final is Dec 11 at Hinkle Fieldhouse in Indianapolis."},
+  {id:"u14",cat:"rules",tier:1,q:"A shot from behind the arc is worth...",a:["3 points","2 points","4 points","1 point"],c:0,why:"The NBA arc is 23 feet 9 inches at the top, 22 feet in the corners."},
+  // players
+  {id:"p1",cat:"players",tier:1,q:"Nikola Jokić's nickname is...",a:["The Joker","The Greek Freak","The Alien","The Beard"],c:0,why:"Joker, the Nuggets' passing wizard of a center."},
+  {id:"r22",day:"2026-11-26",cat:"results",tier:1,q:"Wemby scored 44, but Avdija (33) and Lillard (29) combined for 62. What does that tell you?",a:["One huge scorer can lose to two good ones working together","Wemby played badly","Points don't decide games","Portland got extra free throws"],c:0,why:"Portland won 116-111. Basketball is five against five, and a second star makes a defense pick its poison."},
+  {id:"r23",day:"2026-11-26",cat:"results",tier:2,q:"Four teams in the Spurs' Cup group are 2-1. What breaks a tie in the NBA Cup first?",a:["Head-to-head result between the tied teams","Total points scored","Last season's record","A coin flip"],c:0,why:"Head-to-head comes first, then point differential. Portland beat the Spurs, so it owns that tiebreaker."},
+  {id:"r24",day:"2026-11-26",cat:"results",tier:1,q:"LeBron, 41, just became the oldest player with a triple-double. Why is that so rare at his age?",a:["It takes 10+ in three stats, which needs heavy minutes and energy","Old players aren't allowed to rebound","Triple-doubles only count for guards","Refs stop counting assists after 40"],c:0,why:"Scoring, rebounding and passing at that level is a young player's workload. Philadelphia beat Miami 111-104."},
+  {id:"r25",day:"2026-11-26",cat:"results",tier:2,q:"Minnesota made 17 threes to OKC's 11 and won by 7. Why does that gap matter so much?",a:["Six extra threes is 18 extra points","Threes count double in the Cup","It means OKC missed every shot","It doesn't, only rebounds matter"],c:0,why:"OKC actually made more baskets overall (42 to 40). The 3-point line decided it, 113-106."},
+  {id:"r26",day:"2026-11-28",cat:"results",tier:1,q:"The Spurs and Portland both went 3-1, but Portland won the group. How did the Spurs still get in?",a:["As the wild card: the best second-place team in the conference","They got a bye for last year's final","The league added a spot for them","They won a coin flip"],c:0,why:"Portland beat the Spurs head-to-head. But the Spurs' +48 point differential beat Denver and Minnesota for the West wild card."},
+  {id:"r27",day:"2026-11-28",cat:"results",tier:2,q:"Boston turned the ball over 26 times and lost by one. Why do turnovers hurt so much?",a:["You lose a chance to score and often give up an easy basket","Each turnover is a technical foul","The other team gets free throws","They only matter in the playoffs"],c:0,why:"Atlanta scored 26 points off those turnovers and won 87-86."},
+  {id:"r28",day:"2026-11-28",cat:"results",tier:3,q:"Down one with 6.6 seconds left, the Lakers fouled De'Aaron Fox on purpose. Why?",a:["It stops the clock and hopes he misses, so they get the ball back","Fouls late in games don't count","It's required by the rules","To get Fox ejected"],c:0,why:"It's a common late-game move. Fox made both, and the Spurs won 99-96."},
+  {id:"r29",day:"2026-11-28",cat:"results",tier:1,q:"Giannis had 22 points and 23 rebounds against the Knicks. What do fans call that?",a:["A 20-20 game","A triple-double","A double-double plus","A hat trick"],c:0,why:"20+ in both points and rebounds. It's a level above a double-double. Miami won 108-105."},
+  {id:"p2",cat:"players",tier:1,q:"Which team does Luka Dončić play for?",a:["LA Lakers","Dallas Mavericks","Golden State Warriors","Miami Heat"],c:0,why:"Dallas traded him to the Lakers in February 2025, one of the most shocking trades ever."},
+  {id:"p3",cat:"players",tier:1,q:"Who won 2025-26 MVP?",a:["Shai Gilgeous-Alexander","Nikola Jokić","Victor Wembanyama","Luka Dončić"],c:0,why:"SGA went back-to-back, edging finalists Jokić and Wembanyama."},
+  {id:"p4",cat:"players",tier:2,q:"Victor Wembanyama won which award last season?",a:["Defensive Player of the Year","Sixth Man of the Year","Most Improved Player","Rookie of the Year"],c:0,why:"Wemby was 2025-26 DPOY. He's averaging about 3.9 blocks a game this year."},
+  {id:"p5",cat:"players",tier:1,q:"Who was 2025-26 Rookie of the Year?",a:["Cooper Flagg","VJ Edgecombe","Kon Knueppel","Dylan Harper"],c:0,why:"Flagg, the No. 1 pick from Duke, plays for Dallas."},
+  {id:"p6",cat:"players",tier:2,q:"Giannis Antetokounmpo now plays for which team?",a:["Miami Heat","Milwaukee Bucks","New York Knicks","Boston Celtics"],c:0,why:"After more than a decade in Milwaukee, he's on the Heat."},
+  {id:"p7",cat:"players",tier:2,q:"Who was Finals MVP in 2026?",a:["Jalen Brunson","Karl-Anthony Towns","OG Anunoby","Victor Wembanyama"],c:0,why:"Brunson scored 45 in the Game 5 clincher at San Antonio."},
+  {id:"p8",cat:"players",tier:2,q:"Fans call Karl-Anthony Towns a “walking double-double.” What do they mean?",a:["He gets 10+ points and 10+ rebounds almost every game","He commits two fouls a game","He plays both guard spots","He scores exactly 20 a night"],c:0,why:"10+ in two categories is a double-double. KAT leads the Knicks on the glass and spaces the floor as a center."},
+  {id:"p9",cat:"players",tier:3,q:"How many MVPs has Nikola Jokić won?",a:["3","2","1","4"],c:0,why:"2021, 2022 and 2024."},
+  {id:"p10",cat:"players",tier:3,q:"Who won 2025-26 Most Improved Player?",a:["Nickeil Alexander-Walker","Deni Avdija","Jalen Duren","Ausar Thompson"],c:0,why:"NAW, now with Atlanta. He scored 27 on Sunday vs. Detroit."},
+  {id:"p11",cat:"players",tier:3,q:"Who won 2025-26 Sixth Man of the Year?",a:["Keldon Johnson","Tim Hardaway Jr.","Jaime Jaquez Jr.","Malik Monk"],c:0,why:"Johnson, of the Spurs, won the award for the best bench player."},
+  {id:"p13",cat:"players",tier:1,q:"Who won the 2026 NBA championship in June?",a:["New York Knicks","San Antonio Spurs","Oklahoma City Thunder","Boston Celtics"],c:0,why:"The Knicks beat the Spurs in five games for their first title since 1973. That's why Spurs fans call this a revenge season."},
+  {id:"p12",cat:"players",tier:1,q:"Who is the NBA's all-time leader in made 3-pointers?",a:["Stephen Curry","LeBron James","Ray Allen","Klay Thompson"],c:0,why:"Curry, who changed how the game is played. He's still with Golden State."},
+  {id:"r30",day:"2026-11-30",cat:"results",tier:1,q:"Giannis came off the bench against Cleveland for the first time in 11 years. What does 'coming off the bench' mean?",a:["He wasn't in the starting five and checked in later as a sub","He sat out the whole game","He was ejected","He played only in overtime"],c:0,why:"Starters begin the game; everyone else comes off the bench. Giannis said he needed extra warm-up time, then scored 36."},
+  {id:"r31",day:"2026-11-30",cat:"results",tier:2,q:"Gui Santos scored as the clock hit zero to beat the Clippers. For a buzzer-beater to count, what has to happen?",a:["The ball must leave his hand before the clock reaches 0.0","The ball must go in before the horn sounds","He must be fouled","His feet must be behind the three-point line"],c:0,why:"Only the release matters. If the shot is in the air when time expires and goes in, it counts. Refs often check the replay, like they did for Santos."},
+  {id:"r32",day:"2026-11-30",cat:"results",tier:2,q:"Wemby blocked 7 shots and Boston blocked none. Why do blocks matter more than just the one stopped shot?",a:["Shooters start avoiding the rim, settling for tougher shots","Each block is worth two points for the defense","Blocks give the defense a free throw","Blocks stop the shot clock"],c:0,why:"A great shot-blocker scares drivers away from the basket. That's called rim protection, and it changes the whole offense."},
+  {id:"r33",day:"2026-11-30",cat:"results",tier:3,q:"Boston trailed by one at halftime, then the Spurs opened the fourth on an 11-2 run and won by 21. What usually makes a close game turn into a rout?",a:["One team strings stops and scores together in a short burst","The refs add time to the clock","The losing team gets a bonus possession","Teams switch baskets at halftime"],c:0,why:"A run is points in a row while holding the other team down. A few minutes of it can decide a game. Coaches call timeouts to stop runs."},
+  {id:"r34",day:"2026-12-01",cat:"results",tier:1,q:"Wemby sat out at Milwaukee, the second night of a back-to-back, to manage his lower back. Why do teams rest stars on back-to-backs?",a:["Two games in two nights raises injury risk, and the season is 82 games long","The league forbids stars from playing two nights in a row","Road games don't count in the standings","Resting a star earns the team extra draft picks"],c:0,why:"Back-to-backs are the most tiring stretch of the schedule. Teams protect stars for the games that matter most, like next week's Cup quarterfinal."},
+  {id:"r35",day:"2026-12-01",cat:"results",tier:2,q:"Houston's win over the Lakers put the Rockets in a tie for second in the West. Why does a high seed matter so much come April?",a:["Higher seeds get home-court advantage and face weaker teams in round one","The top seed gets to skip the playoffs entirely","Seeds only decide who plays on national TV","Seeds decide the draft order"],c:0,why:"Seeds 1-6 go straight to the playoffs. The higher your seed, the more games you play at home and the easier your first opponent."},
+  {id:"r36",day:"2026-12-01",cat:"results",tier:2,q:"The 4-18 Bucks made 20 threes and beat the West-leading Spurs. Why can hot three-point shooting beat a better team?",a:["Threes are worth 50% more, so a hot streak builds a big lead fast","Threes stop the clock","Made threes give the shooting team the ball back","Threes count double in the fourth quarter"],c:0,why:"20 threes is 60 points. One hot night from deep can erase a talent gap, which is why upsets happen in an 82-game season."},
+  {id:"r37",day:"2026-12-01",cat:"results",tier:3,q:"Bucks center Myles Turner hurt his knee and will miss at least six weeks. What does a long injury to a starting center usually change?",a:["Backups get more minutes, and the team often loses rim protection and rebounding","Nothing, because centers rarely touch the ball","The team gets an extra roster spot for free, no rules attached","The team must forfeit games until he returns"],c:0,why:"Centers guard the rim and grab rebounds. When one goes down, the next man up plays bigger minutes and opponents attack the paint more."}
+];
+
+const PLAYERS = [
+  {id:"luka",card:"Luka",pose:"shoot",kit:["#552583","#fdb927"],name:"Luka Dončić",short:"LD",team:"Los Angeles Lakers · Guard",tier:"Superstar",hue:[275,45],
+   nick:"Luka Magic",
+   style:"A slow-motion maestro. He's not fast, but he gets anywhere with hesitations and step-back threes, then throws passes nobody else sees.",
+   rival:"The Dallas Mavericks, who shocked the league by trading him in Feb 2025. Every Lakers-Mavs game is a referendum on that trade.",
+   talk:"He led the Nov 20 MVP Ladder and leads the league in scoring. He had 31 in San Antonio Friday, but the Lakers blew a 20-point lead and are out of the Cup.",
+   line:"“Luka's putting up video-game numbers. Dallas has to be sick about that trade.”"},
+  {id:"sga",card:"SGA",pose:"dribble",kit:["#007ac1","#ef3b24"],name:"Shai Gilgeous-Alexander",short:"SGA",team:"Oklahoma City Thunder · Guard",tier:"Superstar",hue:[200,20],
+   nick:"SGA",
+   style:"Herky-jerky drives and a deadly mid-range jumper. He changes speeds constantly and is elite at drawing fouls.",
+   rival:"Nikola Jokić, his rival for MVP two years running. Critics also argue he gets too many foul calls.",
+   talk:"Back-to-back MVP (2025, 2026) and a 2025 champion. He scored 32 on Wednesday, but OKC (10-9) is fighting injuries and is out of the Cup.",
+   line:"“SGA's mid-range game is basically unguardable, even when OKC is banged up.”"},
+  {id:"jokic",card:"Jokić",pose:"pass",kit:["#0e2240","#fec524"],name:"Nikola Jokić",short:"NJ",team:"Denver Nuggets · Center",tier:"Superstar",hue:[210,45],
+   nick:"The Joker",
+   style:"A 7-foot point guard. Doesn't look athletic, but runs the whole offense with no-look passes and soft floaters.",
+   rival:"SGA in the MVP debate, and the next wave of bigs like Wembanyama.",
+   talk:"Three-time MVP (2021, 2022, 2024) and the 2023 champ. Funny wrinkle: he's shooting a career-low 28% from three.",
+   line:"“Jokić is the best passer in the league and he's a center. It makes no sense.”"},
+  {id:"giannis",card:"Giannis",pose:"dunk",kit:["#98002e","#f9a01b"],name:"Giannis Antetokounmpo",short:"GA",team:"Miami Heat · Forward",tier:"Superstar",hue:[350,30],
+   nick:"The Greek Freak",
+   style:"A 6-foot-11 freight train. Long strides, Euro steps and dunks; almost impossible to stop going downhill.",
+   rival:"The Milwaukee Bucks, his team for over a decade, and every East contender like Boston and New York.",
+   talk:"Two-time MVP and 2021 champion, now in Miami. Friday he had 22 points and a career-high 23 rebounds to knock the Knicks out of the Cup.",
+   line:"“Giannis in a Heat jersey still looks weird to me, but Miami's rolling.”"},
+  {id:"wemby",card:"Wemby",pose:"block",kit:["#c4ced4","#1a1a1a"],name:"Victor Wembanyama",short:"VW",team:"San Antonio Spurs · Center",tier:"Rising star",hue:[0,0],
+   nick:"Wemby, or The Alien",
+   style:"A 7-foot-plus giant with guard skills. Blocks everything, shoots threes and handles the ball like a wing.",
+   rival:"Chet Holmgren, the other skinny 7-footer, and the Knicks, who beat his Spurs in the 2026 Finals.",
+   talk:"Reigning Defensive Player of the Year at 22, an MVP finalist, and No. 2 on the current MVP Ladder.",
+   line:"“Wemby's only 22 and he's already the scariest defender in the league.”"},
+  {id:"flagg",card:"Flagg",pose:"defend",kit:["#00538c","#b8c4ca"],name:"Cooper Flagg",short:"CF",team:"Dallas Mavericks · Forward",tier:"Rising star",hue:[215,190],
+   nick:"No nickname yet. Fans just say Flagg.",
+   style:"A do-everything two-way wing. Defends multiple positions, crashes the glass and plays with nonstop hustle.",
+   rival:"Luka, whose shadow he inherited in Dallas, and the 2025 draft class (VJ Edgecombe, Kon Knueppel).",
+   talk:"No. 1 pick in 2025 out of Duke and 2025-26 Rookie of the Year. He's only 19 and in the top 15 of the MVP Ladder.",
+   line:"“Flagg is 19 and already in the MVP conversation. Dallas found its next guy.”"}
+];
+
+const GLOSSARY = [
+  {k:["pick and roll","pick-and-roll","screen and roll","pnr"],c:"Pick-and-roll",a:"A teammate (usually a big man) stands still to block the ball handler's defender. That's the pick or screen. Then the screener rolls toward the hoop. The defense has to choose: stop the ball handler or the roller.",e:"Jalen Brunson and Karl-Anthony Towns run it constantly for the Knicks. If KAT's defender helps on Brunson, KAT is wide open.",s:"“They just keep running pick-and-roll and nobody can stop it.”"},
+  {k:["bonus","penalty","team foul"],c:"The bonus",a:"Each team can commit 4 team fouls per quarter for free. Starting on the 5th, every defensive foul sends the other team to the free-throw line for 2. That's being 'in the bonus.' Offensive fouls, like a charge, don't count toward it and never give free throws.",e:"With 6 minutes left in the 4th, a team in the bonus gets free throws even on a small reach-in foul.",s:"“They're already in the bonus, so just attack the rim.”"},
+  {k:["plus minus","+/-","plus-minus"],c:"Plus-minus",a:"Plus-minus is the score difference while a player is on the court. If your team outscored the other by 8 during your minutes, you're +8, even if you didn't score.",e:"A defensive specialist can score 4 points but be +15 because the team plays great when he's out there.",s:"“He barely scored but he was a plus-15. That's winning basketball.”"},
+  {k:["triple double","triple-double"],c:"Triple-double",a:"Getting 10 or more in three stat categories in one game, almost always points, rebounds and assists.",e:"Bam Adebayo had 24 points, 15 rebounds and 12 assists against OKC on Sunday.",s:"“Bam dropped a triple-double. That's a big man doing everything.”"},
+  {k:["double double","double-double"],c:"Double-double",a:"10 or more in two categories in one game, usually points and rebounds for big men, or points and assists for guards.",e:"Karl-Anthony Towns has a double-double in every game he's played this season.",s:"“KAT's a walking double-double this year.”"},
+  {k:["and one","and-one","and 1"],c:"And-one",a:"When you make a shot while getting fouled, the basket counts and you get one extra free throw.",e:"Giannis bulldozes in, gets hit, the dunk still goes down: that's an and-one.",s:"“And-one! He went right through him.”"},
+  {k:["zone","zone defense","man to man"],c:"Zone defense",a:"Instead of each defender guarding one player (man-to-man), defenders guard an area of the floor. The NBA allows zones, but the defensive 3-second rule limits them.",e:"Teams throw a zone at you to make you shoot from outside instead of driving.",s:"“They went zone and it totally slowed them down.”"},
+  {k:["play-in","play in"],c:"Play-In Tournament",a:"Before the playoffs, the 7th through 10th seeds in each conference play mini-games to fill the last two playoff spots.",e:"The 7 seed plays the 8 seed. The winner is in, the loser gets one more shot against the winner of 9 vs 10.",s:"“They're fighting just to make the play-in.”"},
+  {k:["nba cup","in-season tournament","cup"],c:"NBA Cup",a:"An in-season tournament. Teams play group games in November, then an 8-team knockout in December. Games count in the standings, except the final.",e:"This year's final is Dec 11 at Hinkle Fieldhouse in Indianapolis.",s:"“The Cup actually matters now. Players want the prize money.”"},
+  {k:["trade deadline","deadline"],c:"Trade deadline",a:"The last day in the season (in early February) when teams can trade players. Contenders add help, struggling teams sell.",e:"Rumors build for weeks, then a flurry of deals hits in the last 48 hours.",s:"“Who do you think moves at the deadline?”"},
+  {k:["traveling","travel","walk"],c:"Traveling",a:"Taking too many steps without dribbling. In the NBA you get a 'gather' step, then two steps.",e:"The Euro step looks like a travel but it's legal, because it's two steps after the gather.",s:"“That's a travel! Okay, fine, that was the gather.”"},
+  {k:["euro step","eurostep"],c:"Euro step",a:"A move where you step one way, then take a big second step the other way to get around a defender on a layup.",e:"Giannis's Euro step covers so much ground it looks illegal.",s:"“That Euro step was disgusting.” (disgusting = amazing)"},
+  {k:["salary cap","apron","luxury tax","tax"],c:"Salary cap and aprons",a:"The cap limits how much teams can spend on player salaries. Spend way past it and you hit 'aprons,' strict lines that limit trades and signings, plus a luxury tax bill.",e:"A team over the second apron can't easily combine salaries in trades, so it's harder to add stars.",s:"“They're stuck because of the second apron.”"}
+];
+
+const LEVELS = [
+  {name:"Rookie",xp:0},{name:"Sixth Man",xp:1500},{name:"Starter",xp:6000},
+  {name:"All-Star",xp:16000},{name:"MVP",xp:30000},{name:"Hall of Famer",xp:45000}
+];
+/* v15.1 pacing: levels follow the NBA calendar (Starter ~end of Rookie camp, All-Star ~All-Star Weekend, MVP ~end of regular season, HoF ~Finals).
+   Old thresholds, used once to set a level floor so nobody is demoted. */
+const OLD_LEVEL_XP=[0,300,800,1600,3000,5000];
+const WATCH_XP_PER_DAY=3;
+function migrateLevels(){ if(typeof S.lvlFloor==="number") return; let i=0; OLD_LEVEL_XP.forEach((x,j)=>{ if((S.xp||0)>=x) i=j; }); S.lvlFloor=i; }
+
+const ICONS = {
+  triple:'<svg viewBox="0 0 24 24"><path d="M5 18V12M12 18V6M19 18V9" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+  buzzer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="13" r="8"/><path d="M12 13V8.5M12 13l3 2M9 2.5h6" stroke-linecap="round"/></svg>',
+  hot:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 1.8 1 3 2.3 3.4C11 9 11 5 12 2z" fill="currentColor"/></svg>',
+  sixth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3l-4 3 2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" stroke-linejoin="round"/><text x="12" y="17.5" text-anchor="middle" font-size="8" font-weight="900" fill="currentColor" stroke="none" font-family="Arial">6</text></svg>',
+  grad:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5M21 9.5V15"/></svg>',
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/><path d="M3 9h2M3 15h2M19 9h2M19 15h2"/></svg>'
+};
+const BADGES = [
+  {id:"triple",name:"Triple-double",how:"Read the brief, take the quiz and play the shootout in one day."},
+  {id:"buzzer",name:"Buzzer beater",how:"Make a shot released in the final 2 seconds of the shootout."},
+  {id:"hot",name:"Hot hand",how:"Answer 5 quiz questions right in a row (it carries across days)."},
+  {id:"sixth",name:"Sixth Man of the Year",how:"Keep a 7-day streak."},
+  {id:"film",name:"Film room",how:"Learn 10 concepts from the coach and the brief."},
+  {id:"grad",name:"Camp graduate",how:"Finish all 20 Rookie camp lessons."}
+];
+const SIDE_QUESTS = [
+  {id:"irl",text:"Use a talking point in real life, then tap “I used it”"},
+  {id:"coach",text:"Ask the coach one question"},
+  {id:"cards",text:"Flip 3 player cards"},
+  {id:"perfect",text:"Go 3 for 3 on the quiz"}
+];
+const XP = {camp:25, campWeek:50, watch:10, brief:30, line:15, correct:20, quizDone:10, perShot:3, concept:10, challenge:25, badge:50, side:20};
+
+/* ============ ROOKIE CAMP (4-week beginner path) ============ */
+const CAMP_WEEKS=["Game basics","Box scores and stats","The league map","Strategy and culture"];
+const CAMP=[
+  {id:"c1",w:1,t:"How a game flows",concept:"Game flow",cards:[
+    ["The clock","A game is four 12-minute quarters, 48 minutes in all. The clock stops for fouls, timeouts and the ball going out, so a game takes a bit over two hours."],
+    ["Possessions","It starts with a jump ball at center court. After that, teams trade possessions. Each team gets roughly 100 trips down the floor, so no single one decides much."],
+    ["Runs and overtime","Basketball is streaky. A 10-0 run can flip a game, which is when the trailing coach calls timeout. Tied after 48 minutes? Play 5-minute overtimes until someone leads."]],
+    say:"“It's a game of runs. Whoever has the last one wins.”",
+    check:{q:"A game is tied after four quarters. What happens?",a:["They play a 5-minute overtime","It ends in a tie","Next basket wins","A free-throw shootout decides it"],c:0,why:"NBA games can't end tied. Overtimes last 5 minutes and repeat until someone leads."}},
+  {id:"c2",w:1,t:"How scoring works",concept:"Scoring",cards:[
+    ["Three ways to score","Inside the arc, a basket is 2 points. From behind the arc, 3. Free throws, from the line 15 feet away, are 1 point each."],
+    ["Free throws","Fouled on a missed 2? You shoot 2 free throws. Fouled on a missed 3? You shoot 3. Make it anyway and it counts, plus 1 free throw. That's an and-one."],
+    ["Why everyone shoots threes","Hitting 36% of threes scores as much as hitting 54% of twos (0.36 × 3 = 0.54 × 2). Threes are easier to get open, so the math favors them."]],
+    say:"“Threes are just better math.”",
+    check:{q:"A player is fouled but still makes his layup. What happens next?",a:["The basket counts and he shoots 1 free throw","The basket is erased and he shoots 2","Nothing, play goes on","He shoots 3 free throws"],c:0,why:"That's an and-one: the 2 points stand, plus one free throw for a possible 3-point play."}},
+  {id:"c3",w:1,t:"The five positions",concept:"Positions",cards:[
+    ["Guards (the 1 and 2)","The point guard brings the ball up and runs the offense, like Stephen Curry. The shooting guard is usually a scorer and shooter."],
+    ["Forwards (the 3 and 4)","The small forward is the do-it-all wing. The power forward is bigger and battles inside, though most now shoot threes too."],
+    ["Center (the 5)","The tallest player: protects the rim, rebounds, sets screens. Today the lines blur. Nikola Jokić is a center who passes like a point guard, and Victor Wembanyama shoots threes."]],
+    say:"“He's listed at center, but he plays like a guard.”",
+    check:{q:"Who usually brings the ball up and runs the offense?",a:["The point guard","The center","The power forward","The small forward"],c:0,why:"The point guard, the 1, is the on-court organizer."}},
+  {id:"c4",w:1,t:"Fouls and the bonus",concept:"The bonus",cards:[
+    ["Personal fouls","Illegal contact is a foul. A player can pick up 5 and keep playing. The 6th means he has fouled out for the night."],
+    ["The bonus","Team fouls add up each quarter. The first 4 cost nothing extra. Starting on the 5th, every defensive foul sends the other team to the line for 2 shots. In the last 2 minutes of a quarter, a team's 2nd foul in that window also starts it."],
+    ["Offensive fouls","A foul by the team with the ball, like a charge (running into a defender who has set his feet), never gives free throws. The defense just gets the ball, and it doesn't count toward the bonus."]],
+    say:"“They're already in the bonus, so every bump is two free throws.”",
+    check:{q:"A player is called for a charge, an offensive foul. What does the other team get?",a:["The ball, with no free throws","Two free throws","One free throw and the ball","A free three-point try"],c:0,why:"Offensive fouls never give free throws. The defense just takes possession."}},
+  {id:"c5",w:1,t:"Violations and the clocks",concept:"Violations",cards:[
+    ["The clocks","24 seconds to get a shot up (it has to hit the rim). 8 seconds to cross half court. Once across, you can't go back: that's a backcourt violation."],
+    ["Ball handling","Traveling is too many steps without dribbling (you get a gather step, then two). A double dribble is dribbling, stopping, then dribbling again. Both hand the ball over."],
+    ["The paint","No offensive player can stand in the painted lane for 3+ seconds, and no defender can either unless he's guarding someone closely. Blocking a shot on its way down is goaltending: the basket counts."]],
+    say:"“Shot-clock violation. That's an ugly possession.”",
+    check:{q:"A defender blocks a shot that was already falling toward the rim. What's the call?",a:["Goaltending, and the basket counts","A clean block","Defensive three seconds","A jump ball"],c:0,why:"Once a shot is coming down toward the hoop, it's off limits. The shooter gets the points."}},
+
+  {id:"c6",w:2,t:"Reading a box score",concept:"Box score",cards:[
+    ["One row per player","A box score lists each player's night: MIN (minutes), PTS, REB (rebounds), AST (assists), STL (steals), BLK (blocks), TO (turnovers), PF (fouls). Starters come first, then the bench."],
+    ["Shooting columns","FG 9-18 means 9 makes on 18 shots. 3PT 3-7 is threes, FT 4-4 is free throws. Makes always come first."],
+    ["Read it like a fan","Check three things: who scored on few shots, who protected the ball (low TO), and who played the big minutes when it was close."]],
+    say:"“Look at the box score. He needed 25 shots to get 24.”",
+    check:{q:"A player's line says FG 7-20. What does it mean?",a:["He made 7 of 20 shots","He scored 7 in 20 minutes","He had 7 rebounds and 20 points","He made 20 of 7 shots"],c:0,why:"Makes, then attempts. 7-for-20 is 35%, a cold night."}},
+  {id:"c7",w:2,t:"Shooting percentages",concept:"Shooting splits",cards:[
+    ["Field goal %","Makes divided by shots. Around 47% is roughly average. Big men who mostly dunk can shoot 60% or better."],
+    ["Three-point and free-throw %","About 36% from three is average and 40% is excellent. At the free-throw line, high 70s is average and 90% is elite."],
+    ["Always check volume","2-for-2 is 100%, but 8-for-18 from three is far more impressive. A percentage only means something next to the number of attempts."]],
+    say:"“He's shooting 40% from three on real volume. That's elite.”",
+    check:{q:"Which three-point night is more impressive?",a:["8-for-18 (44%)","2-for-2 (100%)","1-for-1 (100%)","0-for-0"],c:0,why:"8 makes is 24 points. Percentages need real volume behind them."}},
+  {id:"c8",w:2,t:"Doubles and averages",concept:"Double-double",cards:[
+    ["Per game","Season stats are averages. “He's averaging 25 and 10” means 25 points and 10 rebounds a night."],
+    ["Double- and triple-doubles","10+ in two categories in one game is a double-double. 10+ in three, usually points, rebounds and assists, is a triple-double."],
+    ["Context","Stats pile up in fast games with lots of possessions. A big line in a loss can still be a bad night if it came on bad shots."]],
+    say:"“He's a walking double-double.”",
+    check:{q:"“He put up a 30-and-10.” What does a fan mean?",a:["30 points and 10 rebounds","30 minutes and 10 shots","30 wins and 10 losses","30 assists and 10 points"],c:0,why:"Points first, then usually rebounds. It's a double-double."}},
+  {id:"c9",w:2,t:"Plus-minus and efficiency",concept:"Plus-minus",cards:[
+    ["Plus-minus (+/-)","The score difference while a player is on the court. +12 means his team outscored the other by 12 in his minutes, even if he barely scored."],
+    ["True shooting %","TS% folds twos, threes and free throws into one efficiency number. High 50s is roughly average now. Around 65% is superstar territory."],
+    ["Turnovers","A turnover is a possession thrown away. For a point guard, 3 assists for every turnover is excellent."]],
+    say:"“He only had 4 points, but he was plus-15. That's winning basketball.”",
+    check:{q:"A bench player scores 4 points but finishes +15. What does that tell you?",a:["His team played great while he was out there","He scored 15 points","He missed 15 shots","He played 15 minutes"],c:0,why:"Plus-minus picks up defense, passing and spacing, things that don't show up as points."}},
+  {id:"c10",w:2,t:"Team stats that tell the story",concept:"Team stats",cards:[
+    ["Rebounds","Offensive rebounds mean extra shots. Win the glass by 10 and you usually win the game."],
+    ["Paint and fast breaks","Points in the paint show who owned the inside. Fast-break points come from turnovers and long rebounds. When Dallas beat Denver 120-101 in November, it won fast breaks 35-7."],
+    ["Turnovers and bench","“Points off turnovers” shows who punished mistakes. Bench points show depth."]],
+    say:"“They won the turnover battle, and that was the game.”",
+    check:{q:"Team A wins the turnover battle by 10. What does that usually mean?",a:["About 10 more chances to score","10 more threes made","10 more fouls","Nothing important"],c:0,why:"Every turnover is a lost possession. Ten extra possessions is a huge edge."}},
+
+  {id:"c11",w:3,t:"30 teams, two conferences",concept:"Conferences",cards:[
+    ["East and West","30 teams: 15 in the Eastern Conference and 15 in the Western. Each conference has 3 divisions of 5. The playoffs are seeded inside each conference."],
+    ["The map","MAP"],
+    ["Your neighborhood","The Spurs play in the West's Southwest Division with Dallas, Houston, Memphis and New Orleans. Division rivals meet 4 times a season."]],
+    say:"“Who's your team? I'm a Spurs guy, Western Conference.”",
+    check:{q:"Which conference are the San Antonio Spurs in?",a:["Western","Eastern","Central","Pacific"],c:0,why:"Southwest Division, Western Conference."}},
+  {id:"c12",w:3,t:"Reading the standings",concept:"Standings",cards:[
+    ["Record and PCT","Teams are ranked by winning percentage. A 15-3 record is .833."],
+    ["Games back (GB)","How far behind the leader you are. 2 GB means you'd draw level if you won 2 and the leader lost 2. Quick math: add the difference in wins and in losses, then halve it."],
+    ["L10 and streak","L10 is the record over the last 10 games, a quick read on who's hot. STRK W4 means 4 straight wins."]],
+    say:"“They're only two games back of first.”",
+    check:{q:"Team A is 15-3 and Team B is 13-5. How many games back is Team B?",a:["2","4","1","8"],c:0,why:"(2 fewer wins + 2 more losses) ÷ 2 = 2 games back."}},
+  {id:"c13",w:3,t:"Seeding, play-in and playoffs",concept:"Seeding",cards:[
+    ["Seeds 1 to 6","The top 6 teams in each conference go straight to the playoffs. A higher seed gets home-court advantage."],
+    ["The Play-In","Seeds 7 to 10 play a mini tournament. 7 vs. 8: the winner is the 7 seed. 9 vs. 10: the loser is out. Then the 7/8 loser plays the 9/10 winner for the 8 seed."],
+    ["The playoffs","16 teams, four rounds, every series best of seven (first to 4 wins). The two conference champions meet in the NBA Finals in June."]],
+    say:"“They need a top-six seed to skip the play-in.”",
+    check:{q:"How many wins does a team need to take a playoff series?",a:["4","3","5","7"],c:0,why:"Every round is best of seven, so it's first to four."}},
+  {id:"c14",w:3,t:"The season calendar",concept:"NBA calendar",cards:[
+    ["Regular season","Late October to mid-April, 82 games per team, 41 at home. NBA Cup group games are in November, the knockouts in December."],
+    ["Midseason","The trade deadline is in early February, the last chance to swap players. All-Star weekend follows in mid-February."],
+    ["Spring and summer","The play-in and playoffs start in mid-April, and the Finals are in June. Then the draft in late June and free agency from around July 1, when players change teams."]],
+    say:"“Everything changes at the deadline. Wait until February.”",
+    check:{q:"When is a team's last chance to trade for a player during the season?",a:["The trade deadline in early February","Any time before the playoffs","All-Star weekend","Opening night"],c:0,why:"After the deadline, rosters can only change through free-agent signings."}},
+  {id:"c15",w:3,t:"Injury report words",concept:"Injury report",cards:[
+    ["The labels","Before each game, teams list injured players as Out, Doubtful, Questionable, Probable or Available."],
+    ["What they mean","Doubtful: very unlikely to play. Questionable: a real toss-up, often decided near tip-off. Probable: very likely to play. Day-to-day: a minor injury, he could be back any game."],
+    ["Rest nights","Teams sometimes rest healthy stars, often on back-to-backs (games on consecutive nights). Fans call it load management."]],
+    say:"“He's questionable tonight. We'll know at warmups.”",
+    check:{q:"Wemby is listed as questionable. What should you expect?",a:["A toss-up, so check near tip-off","He's definitely out","He's definitely playing","He's suspended"],c:0,why:"Questionable means uncertain. The final call usually comes close to the game."}},
+
+  {id:"c16",w:4,t:"The pick-and-roll",concept:"Pick-and-roll",cards:[
+    ["The setup","A big man plants himself next to the ball handler's defender. That's the screen, or pick. The ball handler dribbles right off it."],
+    ["The choice","The defense has to choose: stay with the ball handler or the screener rolling to the rim. Either way someone is open for a second."],
+    ["Variations","Pick-and-pop: the screener steps out for a three instead. A switch: defenders swap who they guard, which can leave a small guard stuck on a big man. That's a mismatch."]],
+    say:"“They keep running pick-and-roll and nobody can stop it.”",
+    check:{q:"In a pick-and-roll, what does the screener usually do after setting the pick?",a:["Roll toward the basket","Run back on defense","Stand in the corner","Call a timeout"],c:0,why:"He rolls to the rim, forcing the defense to pick who to stop."}},
+  {id:"c17",w:4,t:"Spacing and the three-point era",concept:"Spacing",cards:[
+    ["Spacing","Spread shooters around the arc and their defenders have to follow them out. That empties the paint and opens driving lanes."],
+    ["The shot diet","Modern offenses chase the most efficient shots: layups, threes and free throws. The long two-pointer has mostly disappeared."],
+    ["The corner three","At 22 feet, the corner is the shortest three on the floor. That's why you see shooters parked there."]],
+    say:"“He doesn't have to score. Just standing in the corner opens the lane.”",
+    check:{q:"Why do teams put shooters in the corners?",a:["It pulls defenders out and opens the lane","Corner shots are worth 4","The rules require it","To stop fast breaks"],c:0,why:"That's spacing, and the corner three is also the shortest three."}},
+  {id:"c18",w:4,t:"Defense basics",concept:"Help defense",cards:[
+    ["Man-to-man","Each defender guards one player. It's the NBA default."],
+    ["Switching and help","On a screen, defenders can switch assignments. When a teammate gets beat, someone slides over to stop the drive (help), and the rest rotate to cover the open man."],
+    ["Zone","Defenders guard areas instead of players. Zones are legal, but the defensive three-second rule stops anyone from parking under the rim."]],
+    say:"“Great help defense. He was there before the drive even started.”",
+    check:{q:"Your teammate gets beaten off the dribble and you slide over to stop the drive. What's that called?",a:["Help defense","A zone","Goaltending","A screen"],c:0,why:"Help defense, followed by everyone rotating to cover the open man."}},
+  {id:"c19",w:4,t:"How teams are built",concept:"Team building",cards:[
+    ["The draft","Every June, teams pick young players. The worst teams get the best lottery odds. A No. 1 pick can change a franchise: the Spurs drafted Wembanyama first in 2023."],
+    ["Trades and free agency","Teams swap players in trades. When a contract ends, the player is a free agent and can sign anywhere."],
+    ["The salary cap","Teams have spending limits. Go far past the cap and you hit the “aprons,” which restrict trades and signings. That's why great teams can't just keep adding stars."]],
+    say:"“They can't add anyone. They're stuck over the second apron.”",
+    check:{q:"Which teams get the best odds at the top draft pick?",a:["The teams with the worst records","The champions","The teams with the most fans","It's random every year"],c:0,why:"That's the lottery. The worst teams get the best odds, but nothing is guaranteed."}},
+  {id:"c20",w:4,t:"Culture: the GOAT debate",concept:"GOAT debate",cards:[
+    ["GOAT","GOAT means Greatest Of All Time. The classic argument: Michael Jordan (6 titles, 6 Finals MVPs, never lost in the Finals) vs. LeBron James (4 titles, the NBA's all-time leading scorer)."],
+    ["Dynasties","The Celtics (18 titles) and Lakers (17) have the most. The Spurs won 5, all with Tim Duncan. Steph Curry's Warriors won 4."],
+    ["Talk like a fan","Ring: a championship. Bucket: a basket, or a great scorer. Cooking: scoring at will. Washed: past his prime."]],
+    say:"“Jordan or LeBron? Depends if you value rings or longevity.”",
+    check:{q:"What does “GOAT” mean in an NBA argument?",a:["Greatest of all time","Game of all time","A washed player","A goaltending call"],c:0,why:"Greatest Of All Time. Expect strong opinions."}}
+];
+const DIVISIONS=[
+  ["East",[["Atlantic","Boston, Brooklyn, New York, Philadelphia, Toronto"],["Central","Chicago, Cleveland, Detroit, Indiana, Milwaukee"],["Southeast","Atlanta, Charlotte, Miami, Orlando, Washington"]]],
+  ["West",[["Northwest","Denver, Minnesota, Oklahoma City, Portland, Utah"],["Pacific","Golden State, LA Clippers, LA Lakers, Phoenix, Sacramento"],["Southwest","Dallas, Houston, Memphis, New Orleans, San Antonio"]]]
+];
+function campCount(){ return CAMP.filter(l=>S.camp[l.id]).length; }
+function campNext(){ return CAMP.find(l=>!S.camp[l.id]); }
+function campDoneToday(){ return Object.values(S.camp).includes(today()); }
+function campReview(){ return CAMP.filter(l=>S.camp[l.id]&&S.camp[l.id]!==today()).map(l=>({id:"k"+l.id,cat:"camp",tier:1,q:l.check.q,a:l.check.a,c:l.check.c,why:l.check.why})); }
+function quizById(id){ return QUIZ.find(x=>x.id===id)||campReview().find(x=>x.id===id)||(()=>{ const l=CAMP.find(x=>"k"+x.id===id); return l?{id,cat:"camp",tier:1,q:l.check.q,a:l.check.a,c:l.check.c,why:l.check.why}:null; })(); }
+const CAT_LABEL={results:"Why it matters",rules:"Rules",players:"Players",camp:"Camp review"};
+function learnSeg(cur){ return `<div class="seg seg3" role="tablist">${[["camp","Rookie camp"],["coach","Ask the coach"],["cards","Player cards"]].map(([id,l])=>`<button role="tab" class="${cur===id?"on":""}" data-seg="${id}" aria-selected="${cur===id}">${l}</button>`).join("")}</div>`; }
+let campOpen=null, campStep=0;
+function viewCamp(v){
+  if(campOpen) return viewLesson(v);
+  const n=campCount(), nx=campNext(), doneToday=campDoneToday();
+  const curW=nx?nx.w:4;
+  const lessonNo=l=>CAMP.indexOf(l)+1;
+  let hero;
+  if(!nx) hero=`<div class="card"><h3>Camp graduate</h3><p class="muted" style="margin:6px 0 0">All 20 lessons done. You know the game. The daily quiz keeps reviewing what you learned.</p></div>`;
+  else if(doneToday) hero=`<div class="card"><div class="diff">Today's lesson done ✓</div><p style="margin:6px 0 12px">Next up tomorrow: <b>${esc(nx.t)}</b>. One a day keeps it sticky.</p><button class="cta ghost" data-l="${nx.id}">Start it now</button></div>`;
+  else hero=`<div class="card"><div class="diff">Week ${nx.w} · Lesson ${lessonNo(nx)} of 20 · 2 min</div><h3 style="margin:6px 0 12px">${esc(nx.t)}</h3><button class="cta" data-l="${nx.id}">${n?"Start lesson":"Start camp"}</button></div>`;
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">Learn · Rookie camp</div><h2 style="margin-top:6px">Learn the game first</h2><p class="small" style="margin:6px 0 0">20 two-minute lessons, about one a day for four weeks. Each ends with a quick check worth +${XP.camp} XP.</p></div>
+    ${learnSeg("camp")}
+    ${hero}
+    <div><div class="xpmeta" style="margin:0 0 6px"><span>Camp progress</span><span>${n}/20 lessons</span></div><div class="xpbar" role="progressbar" aria-label="Camp progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="${n}"><i style="width:${n/20*100}%"></i></div></div>
+    <div class="stack">${CAMP_WEEKS.map((name,i)=>{ const w=i+1, ls=CAMP.filter(l=>l.w===w), d=ls.filter(l=>S.camp[l.id]).length;
+      return `<details class="wk" ${w===curW?"open":""}><summary><span>Week ${w} · ${name}</span><span class="muted small">${d===5?"✓ ":""}${d}/5</span></summary>
+      <div class="wkl">${ls.map(l=>{ const done=!!S.camp[l.id], open=done||(nx&&l.id===nx.id);
+        return `<button class="lrow ${done?"done":""}" ${open?`data-l="${l.id}"`:"disabled"}><span class="ln">${done?"✓":lessonNo(l)}</span><span>${esc(l.t)}</span></button>`; }).join("")}</div></details>`; }).join("")}</div>
+  </section>`;
+  v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>go(b.dataset.seg));
+  v.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ campOpen=b.dataset.l; campStep=0; render(); window.scrollTo(0,0); });
+}
+function viewLesson(v){
+  const l=CAMP.find(x=>x.id===campOpen); if(!l){ campOpen=null; return viewCamp(v); }
+  const steps=l.cards.length+1, onCheck=campStep>=l.cards.length;
+  const prog=`<div class="qprog">${Array.from({length:steps},(_,k)=>`<i class="${k<campStep?"ok":k===campStep?"cur":""}"></i>`).join("")}</div>`;
+  const head=`<div><button class="lback" id="lBack">‹ Rookie camp</button><div class="eyebrow" style="margin-top:8px">Week ${l.w} · Lesson ${CAMP.indexOf(l)+1} of 20</div><h2 style="margin-top:6px">${esc(l.t)}</h2></div>`;
+  if(!onCheck){
+    const [h,t]=l.cards[campStep];
+    const body=t==="MAP"?DIVISIONS.map(([conf,divs])=>`<div class="map"><b>${conf}</b>${divs.map(([dn,teams])=>`<p><span class="diff">${dn}</span><br>${teams}</p>`).join("")}</div>`).join(""):`<p style="margin:8px 0 0;font-size:17px;line-height:1.5">${esc(t)}</p>`;
+    v.innerHTML=`<section class="view">${head}${prog}<div class="card"><h3>${esc(h)}</h3>${body}</div><button class="cta" id="lNext">${campStep===l.cards.length-1?"Quick check":"Next"}</button></section>`;
+    $("#lNext").onclick=()=>{ campStep++; render(); window.scrollTo(0,0); };
+  } else {
+    const q=l.check, order=shuffledOptions({id:l.id+campStep,a:q.a});
+    v.innerHTML=`<section class="view">${head}${prog}<span class="diff">Quick check</span><div class="qtext">${esc(q.q)}</div><div id="fb" aria-live="polite"></div><div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${esc(q.a[k])}</button>`).join("")}</div></section>`;
+    let answered=false;
+    v.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      if(answered) return; answered=true;
+      const k=+b.dataset.k, ok=k===q.c, first=!S.camp[l.id];
+      v.querySelectorAll(".opt").forEach(o=>{ o.disabled=true; if(+o.dataset.k===q.c) o.classList.add("right"); });
+      if(!ok) b.classList.add("wrong");
+      const fb=$("#fb"); fb.className="fbcard";
+      fb.innerHTML=`<div class="why"><b style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Bucket!":"Not quite."}</b><p style="margin:6px 0 0">${esc(q.why)}</p>${ok?`<div style="margin-top:10px"><span class="lab">Say it like</span><p class="say" style="margin:4px 0 0">${esc(l.say)}</p></div>`:""}</div><button class="cta" id="lDone" style="margin-top:12px">${ok?"Back to camp":"Try again"}</button>`;
+      let moved=false; const nextF=e=>{ if(e&&e.cancelable) e.preventDefault(); if(moved) return; moved=true; if(ok){ campOpen=null; } else campStep=l.cards.length; try{ render(); }catch(err){ showErr(err.message); } window.scrollTo(0,0); };
+      const nb=$("#lDone"); nb.addEventListener("click",nextF); nb.addEventListener("touchend",nextF);
+      fb.addEventListener("click",e=>{ if(e.target.closest(".why")) nextF(); });
+      if(ok && first){
+        try{
+          S.camp[l.id]=today(); markActive(); addXP(XP.camp,"Lesson complete"); learn(l.concept);
+          if(CAMP.filter(x=>x.w===l.w).every(x=>S.camp[x.id])){ addXP(XP.campWeek,`Week ${l.w} complete`); }
+          if(campCount()===CAMP.length) award("grad");
+          save(); $("#pStreak").textContent=S.streak;
+        }catch(err){ showErr(err.message); try{ save(); }catch(_){} }
+      }
+      try{ fb.scrollIntoView({block:"nearest"}); }catch(_){}
+    }));
+  }
+  $("#lBack").onclick=()=>{ campOpen=null; render(); window.scrollTo(0,0); };
+}
+
+/* ============ STATE ============ */
+const KEY = "hoopit.demo.v1";
+const pad = n => String(n).padStart(2,"0");
+const dayKey = (d=new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseDay = k => { const [y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d); };
+const daysBetween = (a,b) => Math.round((parseDay(b)-parseDay(a))/86400000);
+const weekKey = k => { const d=parseDay(k); const day=(d.getDay()+6)%7; d.setDate(d.getDate()-day); return dayKey(d); }; // Monday of week
+const addDays = (k,n) => { const d=parseDay(k); d.setDate(d.getDate()+n); return dayKey(d); };
+
+function fresh(){ return {v:1,xp:0,streak:0,bestStreak:0,lastActive:null,timeoutWeek:null,timeoutDay:null,
+  days:{},badges:{},camp:{},quizRun:0,picks:{},recapsRead:[],concepts:[],asked:[],bestScore:0,updatedAt:0}; }
+let S = fresh();
+try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(fresh(),JSON.parse(raw)); }catch(e){}
+
+const today = () => dayKey();
+function D(){ const k=today(); if(!S.days[k]) S.days[k]={brief:false,quiz:null,game:null,lines:[],side:false,cardsFlipped:[],coachAsked:false,challengeXP:[],watched:[]}; if(!S.days[k].watched) S.days[k].watched=[]; return S.days[k]; }
+
+let db=null, docRef=null, saveTimer=null, syncLabel="Saving on this device";
+function save(){
+  S.updatedAt=Date.now();
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){}
+  clearTimeout(saveTimer);
+  if(docRef) saveTimer=setTimeout(()=>{ docRef.set(JSON.parse(JSON.stringify(S))).then(()=>setSync("Progress saved to your account")).catch(()=>setSync("Saving on this device")); },700);
+}
+const BUILD="demo-1";
+function setSync(t){ syncLabel=t; const el=document.getElementById("sync"); if(el) el.textContent=t+" · "+BUILD; }
+function showErr(m){ const el=document.getElementById("errbar"); if(!el) return; el.textContent="Something broke ("+BUILD+"): "+String(m).slice(0,200)+". Try reloading the page."; el.classList.add("show"); }
+window.addEventListener("error",e=>showErr(e.message||"error"));
+window.addEventListener("unhandledrejection",e=>showErr((e.reason&&e.reason.message)||e.reason||"promise error"));
+
+/* Cloud sync removed in the portfolio demo: progress saves in this browser (localStorage). */
+
+/* streak + timeout */
+function rollover(){
+  if(!S.lastActive) return;
+  const t=today(); const gap=daysBetween(S.lastActive,t);
+  if(gap<=1) return;
+  if(gap===2 && S.timeoutWeek!==weekKey(t) && S.streak>0){
+    S.timeoutWeek=weekKey(t); S.timeoutDay=addDays(S.lastActive,1); S.lastActive=addDays(t,-1);
+    save(); setTimeout(()=>modal({icon:ICONS.buzzer,title:"Timeout called!",text:`You missed a day, so your weekly timeout saved your ${S.streak}-day streak. Play today to keep it alive.`}),400);
+  } else if(S.streak>0){
+    const lost=S.streak; S.streak=0; save();
+    setTimeout(()=>toast(`Streak reset after ${lost} days. New run starts today.`),400);
+  }
+}
+function markActive(){
+  const t=today();
+  if(S.lastActive===t) return;
+  rollover();
+  S.streak = (S.lastActive && daysBetween(S.lastActive,t)===1) ? S.streak+1 : 1;
+  S.lastActive=t; S.bestStreak=Math.max(S.bestStreak,S.streak);
+  if(S.streak>1) toast(`Day ${S.streak} streak. Keep cooking.`);
+  if(S.streak>=7) award("sixth");
+}
+
+function levelOf(xp){ let i=0; LEVELS.forEach((l,j)=>{ if(xp>=l.xp) i=j; }); return Math.max(i,S.lvlFloor||0); }
+function addXP(n,why){
+  const before=levelOf(S.xp); S.xp+=n; const after=levelOf(S.xp);
+  if(why) xpToast(n,why);
+  if(after>before) setTimeout(()=>modal({icon:ICONS.sixth.replace('>6<','>'+(after+1)+'<'),title:"Level up!",text:`You're now ${/^[AEIOU]/.test(LEVELS[after].name)?"an":"a"} ${LEVELS[after].name}.${(after===2||after===4)?" Quiz questions just got a little harder.":""}`}),600);
+}
+function award(id){
+  if(S.badges[id]) return;
+  S.badges[id]=today(); const b=BADGES.find(x=>x.id===id);
+  S.xp+=XP.badge; save();
+  setTimeout(()=>modal({icon:ICONS[id],title:b.name,text:`Badge unlocked. ${b.how} +${XP.badge} XP.`}),900);
+}
+function tier(){ const l=levelOf(S.xp); return l<=1?1:l<=3?2:3; }
+function moneyBalls(){ const q=D().quiz; return q?q.answers.filter(a=>a.ok).length:0; }
+
+/* challenges */
+function gameTarget(){ return [8,10,12,14,16,18][levelOf(S.xp)]; }
+function challenges(){
+  const d=D();
+  return [
+    {id:"brief",title:"Read the daily brief",sub:"3 stories, 1 stat, 3 talking points",done:d.brief,go:"brief"},
+    {id:"quiz",title:"Take the daily quiz",sub:"Every right answer = 1 money ball",done:!!(d.quiz&&d.quiz.done),go:"play"},
+    {id:"game",title:`Score ${gameTarget()}+ in the shootout`,sub:"5 racks, 60 seconds",done:!!(d.game&&d.game.best>=gameTarget()),go:"play"}
+  ];
+}
+function sideQuest(){ const k=today(); let h=0; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; return SIDE_QUESTS[h%SIDE_QUESTS.length]; }
+function sideDone(){
+  const d=D(), q=sideQuest().id;
+  if(q==="irl") return d.lines.length>0;
+  if(q==="coach") return d.coachAsked;
+  if(q==="cards") return d.cardsFlipped.length>=3;
+  if(q==="perfect") return !!(d.quiz&&d.quiz.done&&moneyBalls()===3);
+}
+function checkProgress(){
+  const d=D();
+  challenges().forEach(c=>{ if(c.done && !d.challengeXP.includes(c.id)){ d.challengeXP.push(c.id); addXP(XP.challenge,"Challenge complete"); } });
+  if(!d.side && sideDone()){ d.side=true; addXP(XP.side,"Side quest done"); }
+  if(d.brief && d.quiz && d.quiz.done && d.game) award("triple");
+  if(S.concepts.length>=10) award("film");
+  save();
+}
+function learn(concept){
+  const c=concept.trim().toLowerCase(); if(!c||S.concepts.includes(c)) return false;
+  S.concepts.push(c); addXP(XP.concept,"Concept learned"); markActive(); checkProgress(); return true;
+}
+
+/* ============ UI helpers ============ */
+function copyText(text,srcEl){
+  const done=()=>toast("Copied. Go use it.");
+  const fallback=()=>{
+    try{ const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); const ok=document.execCommand&&document.execCommand("copy"); ta.remove(); if(ok){ done(); return; } }catch(e){}
+    if(srcEl){ const r=document.createRange(); r.selectNodeContents(srcEl); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+    toast("Line selected. Press and hold to copy.");
+  };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,fallback); return; } }catch(e){}
+  fallback();
+}
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let toastT;
+let xpSum=0;
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>{ el.classList.remove("show"); xpSum=0; },2200); }
+function xpToast(n,why){ xpSum+=n; toast(`+${xpSum} XP · ${why}`); }
+function modal({icon,title,text,cta}){
+  const r=$("#modalRoot");
+  r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="box"><div class="medal">${icon||""}</div><h2>${esc(title)}</h2><p class="muted" style="margin:0">${esc(text)}</p><button class="cta" id="mOk">${esc(cta||"Let's go")}</button></div></div>`;
+  $("#mOk").onclick=()=>{ r.innerHTML=""; if(tab==="home") render(); else { $("#pStreak").textContent=S.streak; $("#pMB").textContent=moneyBalls(); renderTabs(); } }; const mk=r.firstElementChild; setTimeout(()=>{ if(r.firstElementChild===mk && $("#mOk")) $("#mOk").click(); },7000);
+}
+
+const TABS = [
+  {id:"home",label:"Home",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="10"/><rect x="9" y="6" width="6" height="4"/><path d="M7 13h10M8 13l1.5 8M12 13v8M16 13l-1.5 8M8.5 17h7" stroke-linecap="round"/></svg>'},
+  {id:"brief",label:"Brief",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></svg>'},
+  {id:"play",label:"Play",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5.5c2.5 2 3.6 4 3.6 6.5S8.5 16.5 6 18.5M18 5.5c-2.5 2-3.6 4-3.6 6.5s1.1 4.5 3.6 6.5"/></svg>'},
+  {id:"team",label:"Spurs",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2.5L4 4l1 6 2-.5V21h10V9.5l2 .5 1-6-4-1.5c-.6 1.6-2.2 2.6-4 2.6S8.6 4.1 8 2.5z" stroke-linejoin="round"/><path d="M10 13h4M12 11v6" stroke-linecap="round"/></svg>'},
+  {id:"camp",label:"Learn",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="6"/><path d="M13 9.5L21 6v5l-6 1.5M3 4l4 4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="14" r="1.5" fill="currentColor"/></svg>'},
+];
+let tab="home", playMode=null;
+function go(t){ tab=t; playMode=null; campOpen=null; stopGame(); render(); window.scrollTo(0,0); }
+function renderTabs(){
+  const d=D();
+  const ng=nextGame();
+  const nextTab=!d.brief?"brief":!(d.quiz&&d.quiz.done)||!d.game?"play":(ng&&!S.picks[ng.id])?"team":(campNext()&&!campDoneToday())?"camp":null;
+  const dot={}; if(nextTab) dot[nextTab]=true;
+  const cur=(tab==="cards"||tab==="coach")?"camp":tab;
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab ${cur===t.id?"on":""}" data-t="${t.id}" aria-label="${t.label}${dot[t.id]?" (next step)":""}" ${cur===t.id?'aria-current="page"':""}>${t.icon}<span>${t.label}</span>${dot[t.id]&&cur!==t.id?'<i class="badge-dot"></i>':""}</button>`).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.t));
+}
+function render(){
+  $("#pStreak").textContent=S.streak; $("#pMB").textContent=moneyBalls();
+  renderTabs();
+  const v=$("#view");
+  try{ ({home:viewHome,brief:viewBrief,play:viewPlay,team:viewTeam,coach:viewCoach,cards:viewCards,camp:viewCamp})[tab](v); }catch(e){ showErr(e.message); }
+  setSync(syncLabel);
+}
+
+/* ============ HOME ============ */
+function campLine(){
+  const nx=campNext(); if(!nx) return "";
+  const dt=campDoneToday();
+  return `<button class="chal camp ${dt?"done":""}" data-go="camp"><span class="num">${dt?"✓":"C"}</span><span class="txt"><b>Rookie camp${dt?": today's lesson done":""}</b><span>${dt?`Tomorrow: ${esc(nx.t)}`:`Lesson ${CAMP.indexOf(nx)+1} · ${esc(nx.t)}`}</span></span><span class="go">${dt?"Done":"Go"}</span></button>`;
+}
+function viewHome(v){
+  const li=levelOf(S.xp), L=LEVELS[li], N=LEVELS[li+1];
+  const base=S.xp<L.xp?0:L.xp; const pct=N?Math.max(0,Math.min(100,((S.xp-base)/(N.xp-base))*100)):100;
+  const ch=challenges(), sq=sideQuest(), sd=sideDone();
+  const toUsed=S.timeoutWeek===weekKey(today());
+  const allDone=ch.every(c=>c.done);
+  const next=ch.find(c=>!c.done);
+  v.innerHTML=`<section class="view">
+    <div class="board">
+      <div class="board-row">
+        <div><div class="lvl-num">Level ${li+1} of 6</div><div class="level-name">${L.name}</div></div>
+      </div>
+      <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i id="xpfill"></i></div>
+      <div class="xpmeta"><span>1P ${String(S.xp).padStart(6,"0")} XP</span><span>${N?`${N.xp-S.xp} to ${N.name}`:"Max level. Legend."}</span></div>
+      <div class="timeout"><span class="dot ${toUsed?"used":""}"></span>${toUsed?"Weekly timeout used. It resets Monday.":"1 timeout left this week to protect your streak."}</div>
+    </div>
+    <div class="stack">
+      <div class="sec-head"><h3>Game plan</h3><span class="muted small">${ch.filter(c=>c.done).length}/3</span></div>
+      ${ch.map((c,i)=>`<button class="chal ${c.done?"done":""} ${next&&c.id===next.id?"next":""}" data-go="${c.go}"><span class="num">${c.done?"✓":i+1}</span><span class="txt"><b>${c.title}</b><span>${c.sub}</span></span><span class="go">${c.done?"Done":next&&c.id===next.id?"Go ›":"Go"}</span></button>`).join("")}
+      ${campLine()}
+      <div class="side ${sd?"done":""}"><span class="mb" aria-hidden="true"></span><span><b>Side quest${sd?" done":""}:</b> ${sq.text} (+${XP.side} XP)</span></div>
+    </div>
+    ${allDone?`<div class="card"><h3>Triple-double day</h3><p class="muted" style="margin:6px 0 0">All three done. Come back tomorrow for a new brief, or replay the shootout to beat your best (${S.bestScore}).</p></div>`
+      :""}
+    ${teamPanelHTML()}
+    <div class="stack">
+      <div class="sec-head"><h3>Trophy case</h3><span class="muted small">${Object.keys(S.badges).length}/${BADGES.length}</span></div>
+      <div class="badges">${BADGES.map(b=>`<button class="badge ${S.badges[b.id]?"on":""}" data-b="${b.id}" aria-label="${b.name}${S.badges[b.id]?" (earned)":""}"><span class="medal">${ICONS[b.id]}</span><small>${b.name}</small></button>`).join("")}</div>
+      <p class="small" id="bhow" style="margin:0">Tap a badge to see how to earn it. Concepts learned: ${S.concepts.length}/10.</p>
+    </div>
+  </section>`;
+  requestAnimationFrame(()=>{ const f=$("#xpfill"); if(f) f.style.width=pct+"%"; });
+  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  wireWatch(v);
+  v.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{ const x=BADGES.find(y=>y.id===b.dataset.b); modal({icon:ICONS[x.id],title:x.name,text:(S.badges[x.id]?`Earned ${S.badges[x.id]}. `:"Locked. ")+x.how,cta:"Got it"}); });
+}
+
+/* ============ BRIEF ============ */
+function viewBrief(v){
+  const d=D(); const stale=BRIEF.date!==today();
+  const fresh=watchFresh();
+  const spursStory=s=>s.score.some(t=>/spurs/i.test(t[0]));
+  const spursVid=fresh?WATCH.spurs.game:null;
+  const vids=[...(fresh?BRIEF.stories.map((s,i)=>WATCH.stories[i]).filter(w=>w&&w.id!==spursVid):[]),...(fresh?[WATCH.nightly,WATCH.top10]:[]),...(fresh?(WATCH.reels||[]).filter(r=>!r.spurs):[]),clipVid()];
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">${BRIEF.label}</div><h2 style="margin-top:6px">The daily brief</h2>
+    ${stale?`<p class="small muted" style="margin:8px 0 0">Portfolio demo: this brief is a snapshot from ${BRIEF.date}. The live app gets a fresh one every morning after games.</p>`:""}</div>
+    ${BRIEF.stories.map((s,i)=>`<article class="card story">
+      <span class="tag">Story ${i+1} · ${s.tag}</span>
+      <h3>${s.title}</h3>
+      <div class="score"><span class="w">${s.score[0][0]} ${s.score[0][1]}</span><span class="l">${s.score[1][0]} ${s.score[1][1]}</span><em>${s.note}</em></div>
+      <p class="clamp">${s.body}</p>
+      <div class="more">
+        <div class="slang">${s.slang.map(x=>`<div><b>${x[0]}:</b> ${x[1]}</div>`).join("")}</div>
+        <div class="chips"><button class="chip ${S.concepts.includes(s.concept)?"learned":""}" data-c="${s.concept}">${S.concepts.includes(s.concept)?"✓ Learned":"Got it: "+s.concept}</button></div>
+      </div>
+      <div class="acts"><button class="morebtn" data-more>Read more</button>${spursStory(s)?`<button class="morebtn" data-go="team">Spurs recap and video ›</button>`:""}</div>
+    </article>`).join("")}
+    <article class="card story">
+      <span class="tag">Stat worth knowing</span>
+      <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="statbig">${BRIEF.stat.big}</span><b>${BRIEF.stat.unit}</b></div>
+      <p>${BRIEF.stat.text}</p>
+      <div class="slang">${BRIEF.stat.explain}</div>
+    </article>
+    <div class="stack">
+      <div><h3>Talking points</h3><p class="muted small" style="margin:4px 0 0">Say one today, then tap “I used it” for +${XP.line} XP.</p></div>
+      ${BRIEF.lines.map(l=>`<div class="line"><q>${l.text.replace(/^“|”$/g,"")}</q><span class="muted small">${l.tip}</span><div class="row"><button class="btn-s" data-copy="${l.id}">Copy</button><button class="btn-s ${d.lines.includes(l.id)?"on":""}" data-used="${l.id}">${d.lines.includes(l.id)?"✓ Used it":"I used it"}</button></div></div>`).join("")}
+    </div>
+    ${d.brief?`<p class="donebar">✓ Brief read. +${XP.brief} XP banked.</p>`:`<button class="cta" id="readBtn">Finish brief · +${XP.brief} XP</button>`}
+    ${d.brief?`<button class="cta ghost" data-go="play">Next: daily quiz</button>`:""}
+    ${railHTML("Watch",vids)}
+    <details class="card fold"><summary><h3>Coming up</h3></summary><div class="cal foldbody">${BRIEF.calendar.map(c=>`<div class="cal-row"><b>${c[0]}</b><span>${c[1]}</span></div>`).join("")}</div></details>
+    <p class="src">Sources: ${BRIEF.sources.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(" · ")}</p>
+  </section>`;
+  const rb=$("#readBtn"); if(rb) rb.onclick=()=>{ if(D().brief) return; markActive(); D().brief=true; addXP(XP.brief,"Brief read"); checkProgress(); render(); };
+  v.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ const a=b.closest(".story"); a.classList.toggle("open"); b.textContent=a.classList.contains("open")?"Show less":"Read more"; });
+  v.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ learn(b.dataset.c); b.classList.add("learned"); b.textContent="✓ Learned"; });
+  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  v.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{ const l=BRIEF.lines.find(x=>x.id===b.dataset.copy); copyText(l.text,b.closest(".line").querySelector("q")); });
+  wireWatch(v);
+  v.querySelectorAll("[data-used]").forEach(b=>b.onclick=()=>{ const d=D(); if(d.lines.includes(b.dataset.used)) return; d.lines.push(b.dataset.used); markActive(); addXP(XP.line,"Said it IRL"); checkProgress(); render(); });
+}
+
+/* ============ PLAY: quiz then shootout ============ */
+function seeded(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;} return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return ((h^=h>>>16)>>>0)/4294967296;}; }
+const liveQ = q => q.cat!=="results" || (q.day && daysBetween(q.day,today())>=0 && daysBetween(q.day,today())<=6);
+function pickQuiz(){
+  const t=tier(), rnd=seeded(today()+"q");
+  const out=[];
+  const fromPool=(all)=>{
+    let pool=all.filter(q=>q.tier===t && !S.asked.includes(q.id) && !out.includes(q.id));
+    if(!pool.length) pool=all.filter(q=>q.tier<=t && !S.asked.includes(q.id) && !out.includes(q.id));
+    if(!pool.length) pool=all.filter(q=>!out.includes(q.id));
+    return pool.length?pool[Math.floor(rnd()*pool.length)].id:null;
+  };
+  const Qs=QUIZ.filter(liveQ), rules=Qs.filter(q=>q.cat==="rules"), review=campReview().filter(q=>!S.asked.includes(q.id));
+  // slot 1: why it matters (fresh results only), else rules
+  out.push(fromPool(Qs.filter(q=>q.cat==="results"))||fromPool(rules));
+  // slot 2: camp review half the time once lessons are done, else rules
+  out.push((review.length && rnd()<.5 ? fromPool(review) : null)||fromPool(rules)||fromPool(review));
+  // slot 3: players
+  out.push(fromPool(Qs.filter(q=>q.cat==="players")));
+  return out.filter(Boolean);
+}
+function shuffledOptions(q){ const rnd=seeded(today()+q.id); const idx=q.a.map((_,i)=>i); for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];} return idx; }
+
+function viewPlay(v){
+  const d=D();
+  if(!playMode) playMode = (d.quiz&&d.quiz.done) ? "game" : "quiz";
+  if(playMode==="quiz") viewQuiz(v); else viewGame(v);
+}
+function viewQuiz(v){
+  const d=D();
+  if(!d.quiz){ d.quiz={ids:pickQuiz(),answers:[],done:false,tier:tier()}; save(); }
+  const Q=d.quiz, i=Q.answers.length;
+  const tierName=["","Rookie","Pro","Legend"][Q.tier];
+  if(Q.done){
+    const mb=moneyBalls();
+    v.innerHTML=`<section class="view">
+      <div><div class="eyebrow">Daily quiz · ${tierName} difficulty</div><h2 style="margin-top:6px">${mb===3?"Perfect. Money!":mb===2?"Nice work":mb===1?"Got one":"Tough draw"}</h2></div>
+      <div class="qprog">${Q.answers.map(a=>`<i class="${a.ok?"ok":"no"}"></i>`).join("")}</div>
+      <div class="card"><p style="margin:0;font-size:18px">You earned <b>${mb}</b> money ball${mb===1?"":"s"} <span class="mb"></span> for today's shootout. Each one counts double.</p></div>
+      ${Q.ids.map((id,k)=>{const q=quizById(id);if(!q) return "";return `<div class="why"><span class="diff">${CAT_LABEL[q.cat]||q.cat}</span><p style="margin:4px 0 0"><b style="font-family:var(--font-body);font-size:16px;text-transform:none">${Q.answers[k].ok?"✓":"✗"} ${q.q}</b><br><span class="muted">${q.a[q.c]}. ${q.why}</span></p></div>`;}).join("")}
+      <button class="cta" id="toGame">Go shoot</button>
+      <p class="muted small" style="margin:0;text-align:center">New questions tomorrow. Hot hand run: ${S.quizRun} in a row.</p>
+    </section>`;
+    $("#toGame").onclick=()=>{ playMode="game"; render(); window.scrollTo(0,0); };
+    return;
+  }
+  let q=quizById(Q.ids[i]);
+  if(!q){ Q.ids=pickQuiz(); Q.answers=[]; save(); return viewQuiz(v); }
+  const order=shuffledOptions(q);
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">Daily quiz · Question ${i+1} of 3 · ${tierName}</div></div>
+    <div class="qprog">${[0,1,2].map(k=>`<i class="${k<i?(Q.answers[k].ok?"ok":"no"):k===i?"cur":""}"></i>`).join("")}</div>
+    <span class="diff">${CAT_LABEL[q.cat]||q.cat}</span>
+    <div class="qtext">${q.q}</div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="opts">${order.map(k=>`<button class="opt" data-k="${k}">${q.a[k]}</button>`).join("")}</div>
+  </section>`;
+  let answered=false;
+  v.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    if(answered) return; answered=true;
+    const k=+b.dataset.k, ok=k===q.c;
+    v.querySelectorAll(".opt").forEach(o=>{ o.disabled=true; if(+o.dataset.k===q.c) o.classList.add("right"); });
+    if(!ok) b.classList.add("wrong");
+    Q.answers.push({id:q.id,ok});
+    const last=Q.answers.length>=3;
+    if(last) Q.done=true;
+    // feedback + Next first, so nothing below can leave the quiz stuck
+    const fb=$("#fb");
+    fb.className="fbcard"; fb.innerHTML=`<div class="why"><b style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Bucket!":"Brick."}</b>${ok?` <span class="mb" style="margin-left:6px"></span>`:""}<p style="margin:6px 0 0">${q.why}</p></div><button class="cta" id="nextQ" style="margin-top:12px">${last?"See results":"Next question"}</button>`;
+    let moved=false; const next=e=>{ if(e&&e.cancelable) e.preventDefault(); if(moved) return; moved=true; try{ render(); }catch(err){ showErr(err.message); } window.scrollTo(0,0); };
+    const nb=$("#nextQ"); nb.addEventListener("click",next); nb.addEventListener("touchend",next);
+    fb.addEventListener("click",e=>{ if(e.target.closest(".why")) next(); });
+    try{
+      markActive();
+      S.asked.push(q.id); if(S.asked.length>30) S.asked=S.asked.slice(-30);
+      if(ok){ S.quizRun++; addXP(XP.correct,"Money ball earned"); } else S.quizRun=0;
+      if(S.quizRun>=5) award("hot");
+      if(last){ addXP(XP.quizDone); checkProgress(); }
+      save(); $("#pMB").textContent=moneyBalls();
+    }catch(err){ showErr(err.message); try{ save(); }catch(_){} }
+    try{ fb.scrollIntoView({block:"nearest"}); }catch(_){}
+  }));
+}
+
+/* ---- 3-point shootout ---- */
+let G=null;
+const RACKS=["Left corner","Left wing","Top of the key","Right wing","Right corner"];
+function stopGame(){ if(G){ cancelAnimationFrame(G.raf); G.running=false; G=null; } }
+function viewGame(v){
+  const d=D(), mb=moneyBalls();
+  v.innerHTML=`<section class="view">
+    <div class="sec-head"><div><div class="eyebrow">3-point shootout</div><h2 style="margin-top:6px">5 racks · 60 seconds</h2></div>
+      <button class="btn-s" id="toQuiz">${d.quiz&&d.quiz.done?"Quiz results":"Quiz first"}</button></div>
+    <div class="stage" id="stage"><canvas id="cv" width="400" height="280" aria-label="Basketball court with hoop"></canvas>
+      <div class="hud"><span class="clock" id="clock">60.0</span><span class="pts"><span id="pts">0</span><small>points</small></span></div>
+      <div class="callout" id="call"></div>
+    </div>
+    <div class="racklabel" id="rlabel">Rack 1 · ${RACKS[0]}</div>
+    <div class="rack" id="rack"></div>
+    <div class="meter" id="meter"><div class="zone" id="zone"></div><div class="perfect" id="perf"></div><div class="needle" id="needle"></div></div>
+    <button class="cta" id="shoot">Start</button>
+    <p class="muted small" style="margin:0;text-align:center" id="ghint">Tap when the needle hits green. Dead center is a swish. You have <b style="color:var(--gold)">${mb}</b> money ball${mb===1?"":"s"}${mb?", loaded as the last ball of your final rack"+(mb>1?"s":""):". Earn them in the quiz"}. Best: ${S.bestScore}.</p>
+  </section>`;
+  const tq=$("#toQuiz"); if(tq) tq.onclick=()=>{ playMode="quiz"; render(); };
+  setupGame(mb);
+}
+function setupGame(mb){
+  const cv=$("#cv"), ctx=cv.getContext("2d");
+  const W=800,H=560;
+  const lvl=levelOf(S.xp);
+  const zoneW=[.2,.18,.16,.14,.13,.12][lvl], perfW=.045, speed=[1.05,1.15,1.25,1.35,1.45,1.55][lvl];
+  // money balls on last ball of racks 5,4,3
+  const racks=[0,1,2,3,4].map(r=>[0,1,2,3,4].map(b=>({money: b===4 && r>=5-mb, state:"ready"})));
+  G={ctx,W,H,racks,rack:0,ball:0,flights:[],after:[],buffered:false,score:0,makes:0,shots:0,running:false,over:false,start:0,timeLeft:60,needle:0,dir:1,last:0,shot:null,lock:0,buzzer:false,raf:0,zoneW,perfW,speed,net:0,particles:[]};
+  $("#zone").style.left=(50-zoneW*50)+"%"; $("#zone").style.width=(zoneW*100)+"%";
+  $("#perf").style.left=(50-perfW*50)+"%"; $("#perf").style.width=(perfW*100)+"%";
+  drawRack(); draw(performance.now());
+  const btn=$("#shoot");
+  const act=e=>{ e.preventDefault(); if(!G) return; if(G.over){ restart(); return; } if(!G.running) startGame(); else shoot(); };
+  btn.onclick=act;
+  $("#stage").addEventListener("pointerdown",e=>{ if(G&&G.running) act(e); });
+}
+function restart(){ const v=$("#view"); stopGame(); viewGame(v); }
+function drawRack(){
+  const r=G.racks[Math.min(G.rack,4)];
+  $("#rack").innerHTML=r.map(b=>`<i class="${b.money?"mb":""} ${b.state!=="ready"?"used":""} ${b.state==="made"?"made":""}"></i>`).join("");
+  $("#rlabel").textContent=G.rack<5?`Rack ${G.rack+1} · ${RACKS[G.rack]}`:"All racks done";
+}
+function startGame(){
+  G.running=true; G.start=performance.now(); G.last=G.start; $("#shoot").textContent="Shoot"; markActive(); save(); callout("Shoot!","var(--gold)");
+  sfx("start");
+  const loop=t=>{ if(!G||!G.running) return; tick(t); draw(t); G.raf=requestAnimationFrame(loop); };
+  G.raf=requestAnimationFrame(loop);
+}
+function tick(t){
+  const dt=(t-G.last)/1000; G.last=t;
+  G.timeLeft=Math.max(0,60-(t-G.start)/1000);
+  G.needle+=G.dir*G.speed*dt; if(G.needle>1){G.needle=1;G.dir=-1;} if(G.needle<0){G.needle=0;G.dir=1;}
+  $("#needle").style.left=(G.needle*100)+"%";
+  $("#clock").textContent=G.timeLeft.toFixed(1);
+  G.flights.forEach(f=>{ f.t+=dt/f.dur; }); G.flights.filter(f=>f.t>=1).forEach(finishShot); G.flights=G.flights.filter(f=>f.t<1);
+  if(G.net>0) G.net=Math.max(0,G.net-dt*2.5);
+  G.particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.life-=dt;}); G.particles=G.particles.filter(p=>p.life>0);
+  if((G.timeLeft<=0 || G.rack>=5) && !G.flights.length) endGame();
+}
+function startPos(r){ return [{x:120,y:430},{x:150,y:410},{x:175,y:400},{x:150,y:410},{x:120,y:430}][r]; }
+const RIM={x:640,y:205,r:34};
+function shoot(){
+  if(G.rack>=5 || G.timeLeft<=0) return;
+  if(performance.now()<G.lock){ G.buffered=true; return; }
+  const p=G.needle, dd=Math.abs(p-.5);
+  let res = dd<=G.perfW/2 ? "swish" : dd<=G.zoneW/2 ? "make" : dd<=G.zoneW/2+.09 ? "rim" : (p<.5?"short":"long");
+  const ball=G.racks[G.rack][G.ball];
+  const s=startPos(G.rack);
+  let end={x:RIM.x,y:RIM.y-6};
+  if(res==="make") end={x:RIM.x+(Math.random()<.5?-1:1)*14,y:RIM.y-8};
+  if(res==="rim") end={x:RIM.x+(p<.5?-RIM.r:RIM.r-4),y:RIM.y-8};
+  if(res==="short") end={x:RIM.x-120,y:RIM.y+70};
+  if(res==="long") end={x:RIM.x+60,y:RIM.y-70};
+  G.flights.push({res,ball,from:s,to:end,t:0,dur:.62,apex:Math.min(s.y,end.y)-230,released:G.timeLeft});
+  ball.state="flying"; G.shots++; sfx("shoot");
+  G.ball++;
+  if(G.ball>=5){ G.ball=0; G.rack++; G.lock=performance.now()+380; } else G.lock=performance.now()+200;
+  drawRack();
+}
+function finishShot(sh){
+  const made=sh.res==="swish"||sh.res==="make";
+  sh.ball.state=made?"made":"miss";
+  if(made){
+    const pts=sh.ball.money?2:1; G.score+=pts; G.makes++; G.net=1;
+    for(let i=0;i<14;i++) G.particles.push({x:RIM.x,y:RIM.y+20,vx:(Math.random()-.5)*260,vy:-Math.random()*260,life:.6,c:sh.ball.money?"#ffc94a":"#ff6b1a"});
+    callout(sh.res==="swish"?(sh.ball.money?"Money swish!":"Swish!"):(sh.ball.money?"Money!":"Bucket!"), sh.ball.money?"var(--gold)":"var(--chalk)");
+    sfx("swish");
+    if(sh.released<=2.0){ G.buzzer=true; callout("Buzzer beater!","var(--gold)"); }
+  } else {
+    callout(sh.res==="rim"?"Rimmed out":sh.res==="short"?"Airball":"Off the glass","var(--muted)");
+    sfx("brick");
+  }
+  $("#pts").textContent=G.score;
+  G.after.push({res:sh.res,to:sh.to,t:performance.now(),money:sh.ball.money,made});
+  drawRack();
+}
+let callT;
+function callout(t,c){ const el=$("#call"); if(!el) return; el.textContent=t; el.style.color=c; el.classList.add("show"); clearTimeout(callT); callT=setTimeout(()=>el.classList.remove("show"),650); }
+function endGame(){
+  if(!G||G.over) return;
+  G.running=false; G.over=true; cancelAnimationFrame(G.raf); sfx("buzzer");
+  const d=D(); const first=!d.game;
+  const xp=first?G.score*XP.perShot:0;
+  d.game=d.game||{best:0,runs:0}; d.game.runs++; d.game.best=Math.max(d.game.best,G.score);
+  const pb=G.score>S.bestScore; S.bestScore=Math.max(S.bestScore,G.score);
+  if(xp) addXP(xp,"Shootout");
+  if(G.buzzer) award("buzzer");
+  checkProgress(); save();
+  const pct=G.shots?Math.round(G.makes/G.shots*100):0;
+  $("#ghint").innerHTML=`<div class="results" style="margin-bottom:10px"><div><b>${G.score}</b><span>points</span></div><div><b>${G.makes}/${G.shots}</b><span>makes</span></div><div><b>${pct}%</b><span>shooting</span></div></div>${pb?"New personal best! ":""}${first?`+${xp} XP earned.`:"Practice run: XP counts on your first run each day."} ${G.score>=gameTarget()?"Challenge cleared.":`Score ${gameTarget()} to clear today's challenge.`}`;
+  $("#shoot").textContent="Run it back"; renderTabs(); $("#ghint").scrollIntoView({behavior:"smooth",block:"center"}); $("#pStreak").textContent=S.streak;
+  draw(performance.now());
+}
+/* drawing */
+function draw(t){
+  if(!G) return; const {ctx,W,H}=G; ctx.setTransform(.5,0,0,.5,0,0);
+  // arena
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,"#0b0a1f"); g.addColorStop(.55,"#1e1450"); g.addColorStop(.56,"#2a1a0e"); g.addColorStop(1,"#3b2512");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // lights
+  for(let i=0;i<6;i++){ const x=60+i*136; const rg=ctx.createRadialGradient(x,20,0,x,20,90); const lc=["255,236,200","255,160,80","255,225,74"][i%3]; rg.addColorStop(0,`rgba(${lc},.45)`); rg.addColorStop(1,`rgba(${lc},0)`); ctx.fillStyle=rg; ctx.fillRect(x-90,0,180,120); }
+  // crowd dots
+  for(let y=120;y<300;y+=16) for(let x=(y/16%2)*8;x<W;x+=16){ ctx.fillStyle=((x*7+y*3)%5===0)?"rgba(255,140,60,.3)":((x+y)%7===0)?"rgba(255,236,200,.22)":"rgba(169,166,214,.14)"; ctx.fillRect(x-3,y-3,6,6); }
+  // floor planks
+  const fy=308; const fg=ctx.createLinearGradient(0,fy,0,H); fg.addColorStop(0,"#b97f45"); fg.addColorStop(1,"#d9a066"); ctx.fillStyle=fg; ctx.fillRect(0,fy,W,H-fy);
+  ctx.strokeStyle="rgba(90,50,20,.25)"; ctx.lineWidth=1.5; for(let y=fy+14;y<H;y+=18){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  // paint + 3pt arc (perspective-ish)
+  ctx.fillStyle="rgba(179,38,30,.4)"; ctx.beginPath(); ctx.moveTo(470,fy); ctx.lineTo(W,fy); ctx.lineTo(W,H); ctx.lineTo(420,H); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(700,fy+40,560,210,0,Math.PI*.5,Math.PI*1.02); ctx.stroke();
+  // stanchion + backboard
+  ctx.fillStyle="#2a2470"; ctx.fillRect(740,150,20,fy-150+40); ctx.fillRect(700,fy+30,100,14);
+  ctx.fillStyle="rgba(230,240,255,.18)"; ctx.strokeStyle="#e8eefc"; ctx.lineWidth=4; ctx.fillRect(680,110,16,150); ctx.strokeRect(680,110,16,150);
+  ctx.fillStyle="#2a2470"; ctx.fillRect(696,175,44,10);
+  // net
+  const sway=Math.sin(t/60)*G.net*6;
+  ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=2;
+  for(let i=0;i<=6;i++){ const x0=RIM.x-RIM.r+i*(RIM.r*2/6); const x1=RIM.x-RIM.r*.55+i*(RIM.r*1.1/6)+sway; ctx.beginPath(); ctx.moveTo(x0,RIM.y); ctx.lineTo(x1,RIM.y+58+G.net*10); ctx.stroke(); }
+  for(let j=1;j<=3;j++){ const y=RIM.y+j*16; const w=RIM.r*(1-j*.15); ctx.beginPath(); ctx.moveTo(RIM.x-w+sway*j/3,y); ctx.lineTo(RIM.x+w+sway*j/3,y); ctx.stroke(); }
+  // ball (behind rim front)
+  let bx,by,br=24,rot=0;
+  const balls=[];
+  G.after=G.after.filter(L=>t-L.t<500);
+  G.after.forEach(L=>{ const k=(t-L.t)/500; let x,y;
+    if(L.made){ x=L.to.x; y=L.to.y+k*130; }
+    else if(L.res==="rim"){ x=L.to.x+(L.to.x<RIM.x?-1:1)*k*120; y=L.to.y-Math.sin(k*Math.PI)*60+k*120; }
+    else if(L.res==="long"){ x=L.to.x-k*160; y=L.to.y+k*220; }
+    else { x=L.to.x-k*60; y=L.to.y+k*120; }
+    balls.push([x,y,20,k*6,L.money]); });
+  G.flights.forEach(sh=>{ const u=sh.t, p0=sh.from, p2=sh.to, p1={x:(p0.x+p2.x)/2,y:sh.apex};
+    balls.push([(1-u)*(1-u)*p0.x+2*(1-u)*u*p1.x+u*u*p2.x,(1-u)*(1-u)*p0.y+2*(1-u)*u*p1.y+u*u*p2.y,24-u*4,u*10,sh.ball.money]); });
+  // shooter hands (simple original silhouette)
+  if(G.rack<5 && !G.over){
+    const s=startPos(G.rack);
+    ctx.fillStyle="#1a1240"; ctx.beginPath(); ctx.ellipse(s.x-10,s.y+70,34,90,-.08,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(s.x-14,s.y-36,22,0,7); ctx.fill();
+    if(performance.now()>=G.lock){ drawBall(ctx,s.x+8,s.y-8,24,0,G.racks[G.rack][G.ball]?.money); }
+  }
+  balls.forEach(B=>drawBall(ctx,B[0],B[1],B[2],B[3],B[4]));
+  // rim front
+  ctx.strokeStyle="#ff4d1a"; ctx.lineWidth=7; ctx.beginPath(); ctx.ellipse(RIM.x,RIM.y,RIM.r,8,0,0,Math.PI); ctx.stroke();
+  ctx.strokeStyle="#ff7a40"; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(RIM.x,RIM.y,RIM.r,8,0,Math.PI,Math.PI*2); ctx.stroke();
+  G.particles.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life/.6); ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,6,6); }); ctx.globalAlpha=1;
+  if(!G.running && !G.over){ ctx.fillStyle="rgba(5,8,15,.55)"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#f3efe6"; ctx.font="40px 'Press Start 2P', monospace"; ctx.textAlign="center"; ctx.fillText("READY?",W/2,H/2-6); ctx.font="16px 'Press Start 2P', monospace"; ctx.fillStyle="#93a0b8"; ctx.fillText("TAP START, THEN TAP TO SHOOT",W/2,H/2+44); }
+  if(G.over){ ctx.fillStyle="rgba(5,4,20,.65)"; ctx.fillRect(0,0,W,H); ctx.fillStyle="#ffe14a"; ctx.font="64px 'Press Start 2P', monospace"; ctx.textAlign="center"; ctx.fillText(G.score+" PTS",W/2,H/2+10); ctx.font="18px 'Press Start 2P', monospace"; ctx.fillStyle="#f3efe6"; ctx.fillText(G.buzzer?"BUZZER BEATER!":"GAME OVER",W/2,H/2+56); }
+}
+function drawBall(ctx,x,y,r,rot,money){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  if(money){ for(let i=0;i<4;i++){ ctx.fillStyle=i%2?"#ffffff":"#ffc94a"; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,i*Math.PI/2,(i+1)*Math.PI/2); ctx.fill(); } }
+  else { const g=ctx.createRadialGradient(-r*.35,-r*.35,2,0,0,r); g.addColorStop(0,"#ffa066"); g.addColorStop(.6,"#ff6b1a"); g.addColorStop(1,"#a63b06"); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill(); }
+  ctx.strokeStyle=money?"#7a5b00":"#4a1a00"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-r,0); ctx.lineTo(r,0); ctx.moveTo(0,-r); ctx.lineTo(0,r); ctx.stroke();
+  ctx.beginPath(); ctx.arc(-r*1.25,0,r*.85,-.9,.9); ctx.stroke(); ctx.beginPath(); ctx.arc(r*1.25,0,r*.85,Math.PI-.9,Math.PI+.9); ctx.stroke();
+  ctx.restore();
+}
+/* tiny synth sounds, only after a tap */
+let AC=null;
+function sfx(kind){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain(); o.connect(g); g.connect(AC.destination);
+    const n=AC.currentTime;
+    const map={shoot:[420,520,.06,"triangle",.05],swish:[880,1320,.18,"sine",.08],brick:[160,90,.18,"square",.05],start:[660,660,.25,"square",.05],buzzer:[220,200,.7,"sawtooth",.07]};
+    const [f1,f2,dur,type,vol]=map[kind]; o.type=type; o.frequency.setValueAtTime(f1,n); o.frequency.exponentialRampToValueAtTime(f2,n+dur);
+    g.gain.setValueAtTime(vol,n); g.gain.exponentialRampToValueAtTime(.0001,n+dur); o.start(n); o.stop(n+dur+.02);
+  }catch(e){}
+}
+
+/* ============ COACH ============ */
+const chatLog=[];
+let sampleFn=undefined;
+const SUGGEST=["What is a pick-and-roll?","What does 'the bonus' mean?","What does +/- mean?","Why is the NBA Cup a thing?","What's a Euro step?","How does the play-in work?"];
+function viewCoach(v){
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">Learn · Ask the coach</div><h2 style="margin-top:6px">No dumb questions</h2><p class="small" style="margin:6px 0 0">Plain-language answers with a real example and a line you can say. Tap “Got it” to log a concept for the Film room badge.</p></div>
+    ${learnSeg("coach")}
+    <div class="ask" id="askF"><label for="askIn" class="sr" hidden>Question</label><input id="askIn" autocomplete="off" enterkeyhint="send" placeholder="e.g. What's a double-double?" maxlength="200"><button type="button" id="askBtn">Ask</button></div>
+    <div class="chat" id="chat">${chatLog.length?"":`<div class="msg coach"><p>What's up! Ask me anything: rules, slang, stats, why people are mad about a trade. Try one of these:</p><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`}</div>
+  </section>`;
+  const chat=$("#chat");
+  chatLog.forEach(m=>chat.appendChild(m.el));
+  v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>go(b.dataset.seg));
+  v.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>ask(b.dataset.s));
+  const send=()=>{ const inp=$("#askIn"); const q=inp.value.trim(); if(!q){ inp.focus(); toast("Type a question first, or tap a suggestion."); return; } inp.value=""; inp.blur(); ask(q); };
+  $("#askBtn").onclick=send;
+  $("#askIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); send(); } });
+}
+function coachBubble(){ const el=document.createElement("div"); el.className="msg coach"; return el; }
+function fillCoach(el,txt,done){
+  const sec={}; let cur="ANSWER";
+  txt.split(/\n/).forEach(line=>{ const m=line.match(/^\s*\**(ANSWER|EXAMPLE|SAY IT|CONCEPT)\**\s*:\s*(.*)$/i); if(m){ cur=m[1].toUpperCase(); sec[cur]=(m[2]||""); } else if(line.trim()) sec[cur]=((sec[cur]||"")+" "+line.trim()).trim(); });
+  let h="";
+  if(sec.ANSWER) h+=`<p>${esc(sec.ANSWER)}</p>`;
+  if(sec.EXAMPLE) h+=`<div><span class="lab">Example</span><p>${esc(sec.EXAMPLE)}</p></div>`;
+  if(sec["SAY IT"]) h+=`<div><span class="lab">Say it like</span><p class="say">${esc(sec["SAY IT"])}</p></div>`;
+  if(!h) h=`<p class="muted"><span class="ballwait"></span>Coach is drawing it up...</p>`;
+  el.innerHTML=h;
+  if(done){
+    const concept=(sec.CONCEPT||"").replace(/[.*]/g,"").trim();
+    if(concept){
+      const learned=S.concepts.includes(concept.toLowerCase());
+      const b=document.createElement("button"); b.className="chip"+(learned?" learned":""); b.textContent=learned?`✓ ${concept} learned`:`Got it: ${concept} (+${XP.concept} XP)`;
+      b.onclick=()=>{ learn(concept); b.className="chip learned"; b.textContent=`✓ ${concept} learned`; $("#pStreak").textContent=S.streak; };
+      const w=document.createElement("div"); w.className="chips"; w.appendChild(b); el.appendChild(w);
+    }
+  }
+}
+function briefContext(){ return BRIEF.stories.map(s=>`${s.title}: ${s.body}`).join("\n")+"\nStat: "+BRIEF.stat.text+"\nCalendar: "+BRIEF.calendar.map(c=>c[0]+": "+c[1]).join(" | "); }
+async function ask(q){
+  const chat=$("#chat"); if(!chatLog.length) chat.innerHTML="";
+  const me=document.createElement("div"); me.className="msg me"; me.textContent=q; chat.appendChild(me); chatLog.push({el:me});
+  const el=coachBubble(); el.innerHTML=`<p class="muted"><span class="ballwait"></span>Coach is drawing it up...</p>`; chat.appendChild(el); chatLog.push({el});
+  el.scrollIntoView({behavior:"smooth",block:"end"});
+  const d=D(); if(!d.coachAsked){ d.coachAsked=true; markActive(); checkProgress(); }
+  if(sampleFn===undefined){ try{ sampleFn=window.claude&&window.claude.use?await window.claude.use("sample"):null; }catch(e){ sampleFn=null; } }
+  if(sampleFn){
+    const prompt=`You are "Coach", the friendly NBA tutor inside Hoop it, a learning app. The learner is an adult who played some pickup basketball but has never followed the NBA, and wants to hold confident small talk with classmates and coworkers.
+Answer their question in plain language. Explain any jargon you use. Bring some energy, and if you use a bit of basketball slang, explain it in the same sentence. Keep the whole reply under 130 words. Do not use markdown, bullets or emoji.
+Reply in exactly this format, each label on its own line:
+ANSWER: 2-4 short sentences.
+EXAMPLE: one concrete example from a real NBA player or a game situation.
+SAY IT: one natural line they could say out loud in a conversation.
+CONCEPT: the concept's name in 1-3 words.
+Your knowledge of current standings, stats, injuries and trades may be out of date. For anything about the current 2026-27 season, use only the brief below, and if it isn't covered, say you aren't sure and to check the daily brief.
+Today's date: ${today()}. Today's brief:
+${briefContext()}
+If the question isn't about basketball, answer in one friendly line and steer back to hoops.
+
+Question: ${q}`;
+    try{
+      const r=await sampleFn(prompt,{onText:u=>fillCoach(el,u.text,false),modelTier:"quick",cache:false});
+      fillCoach(el,r.text,true); return;
+    }catch(e){
+      if(e&&e.code==="rate_limited"){ el.innerHTML=`<p>Coach needs a water break. Try again in a minute.</p>`; return; }
+    }
+  }
+  // offline glossary fallback
+  const ql=q.toLowerCase(); const hit=GLOSSARY.find(g=>g.k.some(k=>ql.includes(k)));
+  if(hit){ fillCoach(el,`ANSWER: ${hit.a}\nEXAMPLE: ${hit.e}\nSAY IT: ${hit.s}\nCONCEPT: ${hit.c}`,true); }
+  else el.innerHTML=`<p>I can only answer from my playbook right now. Try one of these: ${GLOSSARY.map(g=>esc(g.c)).join(", ")}.</p>`;
+  el.scrollIntoView({behavior:"smooth",block:"end"});
+}
+
+/* ============ PLAYER CARDS ============ */
+function viewCards(v){
+  const d=D();
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">Learn · Starter pack</div><h2 style="margin-top:6px">Know the names</h2><p class="small" style="margin:6px 0 0">These six come up in almost every NBA conversation. Tap a card to flip it, tap again for the full card.</p></div>
+    ${learnSeg("cards")}
+    <div class="pgrid">${PLAYERS.map(p=>`<button class="pcard ${d.cardsFlipped.includes(p.id)&&flipped.has(p.id)?"flip":""}" data-p="${p.id}" aria-label="${p.name}, tap to flip">
+      <div class="in">
+        <div class="face front"><canvas data-art="${p.id}" width="48" height="66"></canvas><span class="tier ${p.tier==="Rising star"?"rise":""}">${p.tier}</span><div class="meta"><h3>${p.card}</h3><div class="team">${p.name}<br>${p.team.split(" · ")[0]}</div></div><span class="fliphint" aria-hidden="true">↻ flip</span></div>
+        <div class="face back"><b>Nickname</b><p>${p.nick}</p><b>Why people talk</b><p>${p.talk}</p><span class="muted" style="font-size:12px">Tap for full card</span></div>
+      </div></button>`).join("")}</div>
+    <div id="pdetail"></div>
+    <p class="src">Player facts checked Nov 23, 2026 against NBA.com's 2025-26 awards, the Nov 20 MVP Ladder and Sunday's ESPN recaps. Card art is original.</p>
+  </section>`;
+  v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>go(b.dataset.seg));
+  v.querySelectorAll("[data-art]").forEach(c=>drawArt(c,PLAYERS.find(p=>p.id===c.dataset.art)));
+  v.querySelectorAll(".pcard").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.p, p=PLAYERS.find(x=>x.id===id);
+    if(!b.classList.contains("flip")){ b.classList.add("flip"); flipped.add(id);
+      const d=D(); if(!d.cardsFlipped.includes(id)){ d.cardsFlipped.push(id); markActive(); checkProgress(); save(); $("#pStreak").textContent=S.streak; } }
+    else { showDetail(p); }
+  });
+}
+const flipped=new Set();
+function showDetail(p){
+  $("#pdetail").innerHTML=`<div class="card detail"><div class="eyebrow">${p.team}</div><h3 style="font-size:28px">${p.name}</h3>
+    <dl><div><dt>Nickname</dt><dd>${p.nick}</dd></div><div><dt>Play style</dt><dd>${p.style}</dd></div><div><dt>Rivalries</dt><dd>${p.rival}</dd></div><div><dt>Why people talk about them</dt><dd>${p.talk}</dd></div><div><dt>Say it like</dt><dd class="say" style="background:var(--panel-2);border-radius:10px;padding:8px 10px;font-weight:600">${p.line}</dd></div></dl></div>`;
+  $("#pdetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function drawArt(c,p){
+  // original 48x66 pixel-art silhouette; scaled up with crisp pixels
+  const x=c.getContext("2d"), W=48, H=66, [main,trim]=p.kit, sil="#140d08", ball="#ff6b1a";
+  const R=(a,b,w,h,col)=>{ x.fillStyle=col; x.fillRect(a,b,w,h); };
+  // backdrop: wood planks + paint
+  for(let i=0;i<W;i+=6) R(i,0,6,H,(i/6)%2?"#a8652f":"#b5713a");
+  for(let i=0;i<W;i+=6) R(i+5,0,1,H,"#7d4520");
+  R(10,38,28,28,"rgba(179,38,30,.55)"); R(10,38,28,1,"#fff8ee"); R(10,38,1,28,"#fff8ee"); R(37,38,1,28,"#fff8ee");
+  const g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,"rgba(20,13,8,.0)"); g.addColorStop(.45,"rgba(20,13,8,.15)"); g.addColorStop(1,"rgba(20,13,8,.85)"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  const P={ // [headX, headY, lift] per pose; arms drawn per pose
+    shoot:{hx:21,hy:9,lift:0}, dribble:{hx:20,hy:12,lift:0}, pass:{hx:21,hy:10,lift:0},
+    dunk:{hx:21,hy:7,lift:-3}, block:{hx:21,hy:6,lift:-2}, defend:{hx:21,hy:13,lift:2}
+  }[p.pose];
+  const by=P.hy+P.lift; const hx=P.hx;
+  // head
+  R(hx,by,6,6,sil); R(hx+1,by-1,4,1,sil);
+  // torso (jersey) + trim
+  const ty=by+7; R(hx-2,ty,10,10,main); R(hx-2,ty,10,1,trim); R(hx+1,ty+1,4,1,trim); R(hx-2,ty+9,10,1,trim);
+  // shorts
+  R(hx-2,ty+10,10,5,main); R(hx-2,ty+10,1,5,trim); R(hx+7,ty+10,1,5,trim);
+  // legs + shoes
+  const ly=ty+15, wide=p.pose==="defend"?3:p.pose==="dunk"?1:0;
+  R(hx-1-wide,ly,3,9,sil); R(hx+4+wide,ly,3,9,sil); R(hx-2-wide,ly+9,4,2,"#fff8ee"); R(hx+4+wide,ly+9,4,2,"#fff8ee");
+  // arms by pose
+  const A=(a,b,w,h)=>R(a,b,w,h,sil), B=(a,b)=>{ R(a,b,4,4,ball); R(a+1,b-1,2,1,ball); R(a+1,b+4,2,1,ball); R(a+2,b,1,4,"#4a1a00"); };
+  if(p.pose==="shoot"){ A(hx+8,ty-6,2,8); A(hx+6,ty-7,4,2); B(hx+6,by-6); A(hx-4,ty+1,2,6); A(hx-4,ty-2,2,3); }
+  if(p.pose==="dribble"){ A(hx-4,ty+1,2,8); A(hx+8,ty+1,2,9); B(hx+9,ty+16); }
+  if(p.pose==="pass"){ A(hx+8,ty+2,8,2); A(hx-4,ty+1,2,8); B(hx+16,ty); }
+  if(p.pose==="dunk"){ A(hx+7,ty-9,2,10); A(hx-3,ty-9,2,10); B(hx+2,by-12); }
+  if(p.pose==="block"){ A(hx+7,ty-14,2,15); A(hx-3,ty-14,2,15); A(hx+7,ty-15,3,2); A(hx-4,ty-15,3,2); }
+  if(p.pose==="defend"){ A(hx+8,ty+1,7,2); A(hx-9,ty+1,7,2); A(hx+14,ty-1,1,3); A(hx-9,ty-1,1,3); }
+}
+
+/* ============ MY TEAM: SPURS (data checked Nov 28, 2026) ============ */
+const TEAM = {
+  name:"San Antonio Spurs", short:"SAS", asOf:"Dec 1, 2026",
+  record:"17-5", seed:"1st in the West", seedNote:"still the West leader after Monday's loss; Houston won its fourth straight to tie for second", streak:"L1", home:"9-3",
+  form:[["W","@SAC 123-107"],["L","@POR 111-116"],["W","LAL 99-96"],["W","BOS 126-105"],["L","@MIL 125-132"]],
+  wemby:{ppg:"30.9",rpg:"12.6",bpg:"3.7",note:"points and rebounds per AP as of Nov 30 (he sat out at Milwaukee); blocks through 19 games, as of Nov 28"},
+  tz:undefined, /* viewer's own time zone */
+  sources:[["AP via CBS Sports: Bucks 132, Spurs 125","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_SA@MIL"],["AP via CBS Sports: Rockets 110, Lakers 105","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_LAL@HOU"],["Spurs game notes (season stats)","https://www.nba.com/gamenotes/spurs.pdf"],["AP: Cup quarterfinals set","https://wtop.com/national/2026/11/nba-cup-quarterfinals-set-celtics-pistons-76ers-hawks-spurs-mavericks-grizzlies-trail-blazers"]]
+};
+const GAMES = [
+  {id:"g1129",opp:"Boston Celtics",abbr:"BOS",home:true,tip:"2026-11-29T21:00:00Z",tv:"NBA TV",oppRec:"12-7",hook:"Boston is the East wild card in the Cup and just lost 87-86 to Atlanta. A rare afternoon tip in Texas."},
+  {id:"g1130",opp:"Milwaukee Bucks",abbr:"MIL",home:false,tip:"2026-12-01T01:00:00Z",tv:"League Pass",oppRec:"3-18",hook:"The first Bucks season without Giannis in over a decade. They're 3-18, but Kel'el Ware's 30 and 13 just beat OKC."},
+  {id:"g1202",opp:"Toronto Raptors",abbr:"TOR",home:true,tip:"2026-12-03T01:00:00Z",tv:"League Pass",oppRec:"8-11",hook:"Moved up a day to make room for the Cup. Scottie Barnes just tied his career high with 41. The last game before the quarterfinal in Dallas."},
+  {id:"g1204",opp:"Dallas Mavericks",abbr:"DAL",home:false,tip:"2026-12-05T02:30:00Z",tv:"Prime Video",oppRec:"12-7",hook:"NBA Cup quarterfinal, one game, lose and you're out. Dallas went 4-0 in its group; the Spurs beat the Mavs in both games this season."},
+  {id:"g1213",opp:"LA Clippers",abbr:"LAC",home:true,tip:"2026-12-14T00:00:00Z",tv:"League Pass",oppRec:"4-15",hook:"First regular-season game after the Cup break (Spurs could play knockout games Dec 4-11 if they advance)."},
+  {id:"g1215",opp:"Cleveland Cavaliers",abbr:"CLE",home:false,tip:"2026-12-16T01:00:00Z",tv:"NBC / Peacock",oppRec:"9-11",hook:"Start of a back-to-back: Cleveland, then Toronto the next night."},
+  {id:"g1216",opp:"Toronto Raptors",abbr:"TOR",home:false,tip:"2026-12-17T00:30:00Z",tv:"League Pass",oppRec:"8-11",hook:"Second night of a back-to-back. Tired legs often show up in the fourth quarter."}
+];
+/* Official finals get added here when the app is refreshed; until then you can enter the final yourself.
+   dnp: Wemby did not play, so prop picks are void. */
+const FINALS = {
+  g1127:{sas:99,opp:96,wpts:25,wblk:2},
+  g1129:{sas:126,opp:105,wpts:40,wblk:7},
+  g1130:{sas:125,opp:132,wpts:0,wblk:0,dnp:true}
+};
+const PROPS = {pts:{label:"Wemby points",line:28.5},blk:{label:"Wemby blocks",line:3.5}};
+const RECAPS = [
+  {id:"r1130",date:"Mon, Nov 30",title:"Short-handed Spurs rally late but fall in Milwaukee",score:"Bucks 132, Spurs 125",
+   summary:["Wemby sat out the second night of the back-to-back to manage his lower back, and Dylan Harper rested a sore left hip.","Milwaukee closed the first quarter on a 17-3 run, made 14 threes in the first half and led 102-82 after three.","The Spurs won the fourth 43-30, and Julian Champagnie's three made it 126-121 with 58 seconds left. Castle and Champagnie scored 27 each. The Spurs are 17-5 and still lead the West."],
+   stat:{big:"20",text:"Threes made by the Bucks, a season high. That's 60 points from deep alone."},
+   line:"No Wemby, no Harper, second night of a back-to-back. The Bucks got hot from three. It happens.",
+   slang:[["Load management","Resting a healthy-enough star to protect his body over a long season."],["Rally","A comeback push, even if it falls short."]]},
+  {id:"r1129",date:"Sun, Nov 29",title:"Wemby goes 40-10-7 and the Spurs pull away from Boston",score:"Spurs 126, Celtics 105",
+   summary:["It was close early: six lead changes in the first half, and Boston trailed by just one at the break.","The Spurs won the third quarter 34-29, then opened the fourth on an 11-2 run and won that quarter 32-17.","Wemby had 40 points, 10 rebounds and 7 blocks on 13-of-23 shooting. Dylan Harper scored 21 off the bench and Castle had 17 with 9 assists. Jayson Tatum led Boston with 23. The Spurs are 17-4, the NBA's best record."],
+   stat:{big:"10-0",text:"Blocks: Spurs 10, Celtics 0. Wemby had 7 of them by himself."},
+   line:"Wemby had 40, 10 and 7 blocks on Boston. Best record in the league and they're getting better.",
+   slang:[["Pull away","Build a big lead late so the game is no longer close."],["Off the bench","Coming in as a substitute instead of starting."]]},
+  {id:"r1127",date:"Fri, Nov 27",title:"Spurs erase a 20-point hole and knock the Lakers out of the Cup",score:"Spurs 99, Lakers 96",
+   summary:["The Lakers led by 20 in the second quarter and 54-38 at halftime, the Spurs' lowest-scoring half of the season.","San Antonio won the third quarter 30-14, and Keldon Johnson's corner three tied it 68-68. Stephon Castle hit back-to-back threes early in the fourth, then a step-back three for a 96-90 lead with 43 seconds left.","Castle had 26 points and 9 assists, Wemby 25 points, 16 rebounds, 4 steals and 2 blocks. Dylan Harper returned with 14 off the bench and Fox added 12. The Spurs are the West wild card and play at Dallas in the quarterfinal."],
+   stat:{big:"61-42",text:"The Spurs' second-half score. The Lakers missed nine of their last 10 shots in the third quarter."},
+   line:"Down 20 at Luka's Lakers and they still won. Castle hit the dagger three. That was a playoff game in November.",
+   slang:[["Step-back","A dribble move where the shooter hops backward to create space before shooting."],["Wild card","The best second-place team, which takes the last knockout spot."]]}
+];
+/* Watch layer: refreshed daily with last night's videos. Only real links: official NBA / team uploads,
+   NBA.com pages, or a YouTube search that lists the official upload first. yt = YouTube video id (enables "Play here"). */
+const YTS = q => "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const WATCH = {
+  date: "2026-12-01",
+  stories: [
+    {id:"w1201a",title:"Spurs at Bucks: full game highlights",src:"YouTube search (the NBA's own upload comes first)",len:"about 10 min",url:YTS("SPURS at BUCKS FULL GAME HIGHLIGHTS November 30, 2026"),
+     look:"No Wemby tonight. Watch the Spurs' fourth quarter: they won it 43-30 and got within five with under a minute left."},
+    {id:"w1201b",title:"Lakers at Rockets: full game highlights",src:"YouTube search (the NBA's own upload comes first)",len:"about 10 min",url:YTS("LAKERS at ROCKETS FULL GAME HIGHLIGHTS November 30, 2026"),
+     look:"Jump to the start of the fourth: Houston scored the first seven points, then an 11-2 run put the game away. Watch Sengun as a passer, too: 8 assists from a center."},
+    {id:"w1201c",title:"Bucks' threes against the Spurs",src:"YouTube search",len:"a few minutes",url:YTS("Bucks 20 threes vs Spurs November 30, 2026"),
+     look:"Milwaukee made 14 threes in the first half alone. Notice how many came from open catch-and-shoot looks."}
+  ],
+  nightly: {id:"w1201n",title:"NBA's nightly recap: all of Monday",src:"YouTube search (official NBA upload)",len:"about 10 min",url:YTS("NBA's Nightly Recap November 30, 2026"),
+     look:"Seven games on Monday. A quick way to catch up on the whole league in one sitting."},
+  top10: {id:"w1201t",title:"Top 10 plays of the night",src:"YouTube search (official NBA upload)",len:"about 3 min",url:YTS("NBA's Top 10 Plays of the Night November 30, 2026"),
+     look:"Monday's best dunks, blocks and passes. Ask yourself what made each play hard."},
+  /* Instagram reels: short clips from official accounts (@nba, @spurs) and Bleacher Report. Real shortcodes only.
+     Empty when the daily run can't reach vidIQ, so no stale reels show. */
+  reels: [
+    {id:"r1201s1",spurs:1,title:"Dev to Ju",src:"@spurs on Instagram",len:"8 sec",url:"https://www.instagram.com/reel/DgYypfwEsfw/",
+     look:"Devin Vassell finds Julian Champagnie. Champagnie scored 27 in Milwaukee."},
+    {id:"r1201s2",spurs:1,title:"Put 'em on a poster",src:"@spurs on Instagram",len:"11 sec",url:"https://www.instagram.com/reel/DgY4xj9imDi/",
+     look:"A 'poster' is a dunk right over a defender, the kind of photo you'd hang on a wall."},
+    {id:"r1201s3",spurs:1,title:"Banked it in",src:"@spurs on Instagram",len:"9 sec",url:"https://www.instagram.com/reel/DgY-hfHgZI0/",
+     look:"A bank shot bounces off the backboard and in. Even without Wemby, the Spurs won the fourth quarter 43-30."},
+    {id:"r1201n1",title:"Sengun doing it all",src:"@nba on Instagram",len:"7 sec",url:"https://www.instagram.com/reel/DgY9WfmRbjy/",
+     look:"Houston's center had 27 points and 8 assists to beat the Lakers 110-105."},
+    {id:"r1201n2",title:"A bucket with one shoe",src:"@nba on Instagram",len:"11 sec",url:"https://www.instagram.com/reel/DgYw-ovRhFr/",
+     look:"Kevin Durant lost a shoe and scored anyway against the Lakers."},
+    {id:"r1201n3",title:"KD passes his idol",src:"@nba on Instagram",len:"59 sec",url:"https://www.instagram.com/reel/DgYlrcbBUdy/",
+     look:"Durant on passing Michael Jordan for 5th on the NBA's all-time scoring list."},
+    {id:"r1201n4",title:"All-Star 2028 goes to Miami",src:"@nba on Instagram",len:"10 sec",url:"https://www.instagram.com/reel/DgYNZS9qCHN/",
+     look:"The NBA announced the 2028 All-Star Game will be in Miami. All-Star Weekend is the league's mid-season party."}
+  ],
+  spurs: {
+    game:"w1201a",
+    more:[],
+    quotes:[
+      {q:"Never not concerned.",who:"Joe Mazzulla, Celtics coach",ctx:"on Boston losing six of seven, after Sunday's Spurs game",src:"https://www.nbcsportsboston.com/nba/boston-celtics/live-updates-victor-wembanyamas-spurs-highlights/816206/"},
+      {q:"That's the barometer in the West right now.",who:"JJ Redick, Lakers coach",ctx:"on the Spurs, after the Cup loss on Nov 27",src:"https://www.espn.co.uk/nba/story/_/id/50619658/lakers-luka-doncic-altercation-fan-loss-spurs"}
+    ]
+  }
+};
+/* Clip of the day: a concept you can only really get by seeing it. Rotates daily. */
+const CLIPS = [
+  {concept:"pick-and-roll",title:"The pick-and-roll",q:"pick and roll explained basketball",look:"A teammate plants a screen on the ball handler's defender, then rolls to the rim. The defense has a split second to choose who to stop."},
+  {concept:"fast break",title:"The fast break",q:"fast break basketball explained",look:"Get the rebound, sprint before the defense is set. Count how many passes it takes to score: usually one or two."},
+  {concept:"help defense",title:"Help defense",q:"help defense basketball explained",look:"When a driver beats his man, a second defender slides over. Watch who is left open when that happens."},
+  {concept:"zone defense",title:"Zone defense",q:"zone defense explained basketball 2-3",look:"Defenders guard an area instead of a player. Look for the gaps between them, which is where offenses attack."},
+  {concept:"box out",title:"The box out",q:"how to box out basketball rebounding",look:"Before the ball comes down, the defender backs into his man to keep him away from the rebound. It's a battle of position, not jumping."},
+  {concept:"alley-oop",title:"The alley-oop",q:"alley oop explained basketball",look:"One player lobs it near the rim, and a teammate catches it in the air and dunks. Bigs like Wemby are perfect finishers."},
+  {concept:"goaltending",title:"Goaltending",q:"goaltending rule explained nba",look:"A block is illegal once the ball is falling toward the hoop. Watch the ball's arc at the moment of the block."},
+  {concept:"spacing",title:"Spacing",q:"spacing in basketball explained",look:"Shooters stand far apart so one defender can't guard two of them. More space means easier drives."}
+];
+function clipOfDay(){ let h=0; for(const ch of today()) h=(h*33+ch.charCodeAt(0))>>>0; return CLIPS[h%CLIPS.length]; }
+function watchFresh(){ return WATCH.date===BRIEF.date; }
+function vkind(w){ return w.id.startsWith("clip-")?["clip","Clip of the day"]:/instagram\.com/.test(w.url)?["reel","Reel"]:/top 10/i.test(w.title)?["vid","Top 10"]:/recap/i.test(w.title)?["vid","Recap"]:/highlights|50-point/i.test(w.title)?["vid","Highlights"]:["vid","Video"]; }
+function vidHTML(w){
+  if(!w) return "";
+  const seen=D().watched.includes(w.id); const [k,label]=vkind(w);
+  return `<a class="vcard ${seen?"seen":""}" data-vid="${w.id}" href="${w.url}" target="_blank" rel="noopener">
+    <span class="vthumb k-${k}"><span class="kind">${label}</span><span class="len">${esc(w.len||"")}</span></span>
+    <b>${w.title}</b><span class="vsrc">${w.src}</span>
+    <p class="vlook"><em>Look for:</em> ${w.look}</p>
+    <span class="vxp">${seen?"✓ Watched":D().watched.length<WATCH_XP_PER_DAY?"Tap to watch · +"+XP.watch+" XP":"Tap to watch"}</span></a>`;
+}
+function railHTML(title,list){
+  list=list.filter(Boolean); if(!list.length) return "";
+  const n=list.filter(w=>D().watched.includes(w.id)).length;
+  return `<div class="stack"><div class="sec-head"><h3>${title}</h3><span class="muted small" data-rc>${n}/${list.length} watched</span></div><div class="rail">${list.map(vidHTML).join("")}</div>${list.length>1?`<p class="railhint">Swipe for more · +${XP.watch} XP each, up to ${WATCH_XP_PER_DAY} a day</p>`:""}</div>`;
+}
+function clipVid(){ const c=clipOfDay(); return {id:"clip-"+c.concept,title:c.title,src:"YouTube search for explainers",len:"pick a short one",url:YTS(c.q),look:c.look}; }
+function allVids(){ const W=WATCH; return [...W.stories,W.nightly,W.top10,...W.spurs.more,...(W.reels||[]),clipVid()]; }
+function reelsHTML(spurs){ return ""; }
+function clipHTML(){ return vidHTML(clipVid()); }
+function wireWatch(v){
+  v.querySelectorAll(".vcard[data-vid]").forEach(a=>a.addEventListener("click",()=>{
+    const id=a.dataset.vid, d=D(); if(d.watched.includes(id)) return;
+    const paid=d.watched.length<WATCH_XP_PER_DAY; d.watched.push(id); markActive(); if(paid) addXP(XP.watch,"Film session");
+    if(id.startsWith("clip-")) learn(id.slice(5));
+    checkProgress(); save();
+    a.classList.add("seen"); a.querySelector(".vxp").textContent="✓ Watched";
+    const st=a.closest(".stack"), rc=st&&st.querySelector("[data-rc]");
+    if(rc){ const all=[...st.querySelectorAll(".vcard")]; rc.textContent=`${all.filter(x=>x.classList.contains("seen")).length}/${all.length} watched`; }
+    if(d.watched.length>=WATCH_XP_PER_DAY) document.querySelectorAll(".vcard:not(.seen) .vxp").forEach(x=>x.textContent="Tap to watch");
+    $("#pStreak").textContent=S.streak; renderTabs();
+  }));
+}
+
+const STORYLINES = [
+  {tag:"Race for No. 1",title:"Spurs vs. Lakers for the top seed",
+   body:"The Spurs beat the Lakers 99-96 on Friday and are now 16-4, half a game ahead of LA (15-4) for the best record in the West. They've also won the first of three meetings this season, and head-to-head is the first tiebreaker for playoff seeding.",
+   why:"The No. 1 seed gets home court for the whole West playoffs. Home court matters most in a Game 7.",
+   line:"The Spurs just beat the Lakers and took over first in the West. That win could matter again in April."},
+  {tag:"Unfinished business",title:"The Finals loss to the Knicks",
+   body:"San Antonio reached the 2026 Finals and lost 4-1 to New York, with Jalen Brunson scoring 45 in the clincher in San Antonio. This team's whole season is about getting back.",
+   why:"A young team that lost in the Finals usually takes the next step. That's the hope in San Antonio.",
+   line:"They lost to the Knicks in the Finals last year, so anything short of a title is a letdown now."},
+  {tag:"Rival to watch",title:"OKC and the reigning MVP",
+   body:"The Thunder beat the Spurs on opening night (116-104). OKC is only 10-9 after losing to Minnesota on Wednesday, and it's out of the NBA Cup, with three starters hurt. But they won the 2025 title and SGA is the back-to-back MVP.",
+   why:"Wemby vs. Chet Holmgren is the league's tallest rivalry: two skinny 7-footers who were both up for Defensive Player of the Year.",
+   line:"OKC's struggling for now, but nobody wants the Thunder in a playoff series."},
+  {tag:"The chase pack",title:"Minnesota, Houston and Memphis lurk",
+   body:"Memphis (15-5) is a game back, and Houston (14-5) a game and a half. Houston beat San Antonio in October, and Memphis just won its Cup group.",
+   why:"Only the top 6 seeds skip the Play-In, and the top 4 get home court in round one. A few bad weeks can drop you a lot of places.",
+   line:"The West is stacked. One game back is nothing in November."},
+  {tag:"Next man up",title:"Almost everybody's back",
+   body:"Wemby (back), Fox (shin) and Dylan Harper (hip) all missed games last week. All three played Friday: Harper scored 14 off the bench in his return, and Fox hit the clinching free throws. Tobias Harris (calf) is still out.",
+   why:"Depth wins in the regular season, and a healthy rotation matters even more in a one-game Cup knockout.",
+   line:"They won without Wemby, Fox and Harper last week. Now they're back, just in time for the Cup knockouts."}
+];
+
+function fmtLocal(iso,opts){ try{ return new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:TEAM.tz},opts)).format(new Date(iso)); }catch(e){ return new Date(iso).toUTCString(); } }
+function tipLabel(iso){ return fmtLocal(iso,{weekday:"short",day:"numeric",month:"short"})+" · "+fmtLocal(iso,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+tzShort(iso); }
+function tzShort(iso){ try{ const p=new Intl.DateTimeFormat("en-US",{timeZoneName:"short"}).formatToParts(new Date(iso)).find(x=>x.type==="timeZoneName"); return p?p.value:""; }catch(e){ return ""; } }
+function countdown(iso){ const ms=new Date(iso)-Date.now(); if(ms<=0) return "Tipped off"; const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000); return h>=48?`in ${Math.floor(h/24)} days`:h>0?`in ${h}h ${m}m`:`in ${m}m`; }
+const isLocked = g => Date.now() >= new Date(g.tip).getTime();
+function nextGame(){ return GAMES.find(g=>!isLocked(g)) || null; }
+function finalFor(g){ return FINALS[g.id] || (S.picks[g.id]&&S.picks[g.id].selfFinal) || null; }
+
+function gradePick(g){
+  const p=S.picks[g.id], f=finalFor(g); if(!p||!f||p.graded) return;
+  const spursWon=f.sas>f.opp;
+  const winOk=(p.winner==="SAS")===spursWon;
+  const val=p.prop==="pts"?f.wpts:f.wblk; const propOk=f.dnp?null:(p.side==="over"?val>PROPS[p.prop].line:val<PROPS[p.prop].line);
+  p.graded=true; p.winOk=winOk; p.propOk=propOk;
+  let xp=(winOk?30:0)+(propOk?30:0)+(winOk&&propOk?20:0);
+  if(f.dnp){ if(winOk) addXP(xp,"Winner right. Wemby sat, so the prop is void"); else toast("Winner missed. Wemby sat, so the prop is void."); }
+  else if(xp) addXP(xp,winOk&&propOk?"Called it! Both picks right":"Prediction hit"); else toast("Both picks missed. Next game.");
+  save();
+}
+function gradeAll(){ GAMES.forEach(g=>{ if(isLocked(g)) gradePick(g); }); }
+
+function teamPanelHTML(){
+  const g=nextGame(), last=RECAPS[0], p=g&&S.picks[g.id];
+  return `<button class="teamcard" data-go="team">
+    <span class="tc-top"><span class="eyebrow">Demo team</span><span class="tc-rec">${TEAM.short} ${TEAM.record}</span></span>
+    <span class="tc-name">Spurs · ${TEAM.seed}</span>
+    ${TEAM.form.length?`<span class="tc-row"><b>Last</b><span>${TEAM.form[TEAM.form.length-1][0]} ${TEAM.form[TEAM.form.length-1][1]}${last?" · "+last.title:""}</span></span>`:""}
+    ${g?`<span class="tc-row"><b>Next</b><span>${g.home?"vs":"@"} ${g.abbr} · ${tipLabel(g.tip)}</span></span>
+    <span class="tc-row"><b>Pick</b><span>${p?"Locked in ✓":"Not made yet · up to +80 XP"}</span></span>`:""}
+  </button>`;
+}
+
+function viewTeam(v){
+  gradeAll();
+  const g=nextGame();
+  const pend=GAMES.filter(x=>isLocked(x)&&S.picks[x.id]&&!S.picks[x.id].graded);
+  v.innerHTML=`<section class="view">
+    <div><div class="eyebrow">Demo profile: Spurs fan · data as of ${TEAM.asOf}</div><h2 style="margin-top:6px">San Antonio Spurs</h2></div>
+    <div class="board team-board">
+      <div class="board-row">
+        <div><div class="lvl-num">Record</div><div class="level-name">${TEAM.record}</div></div>
+        <div class="streak"><b style="color:var(--wood)">#${parseInt(TEAM.seed)||1}</b><span>in the West</span></div>
+      </div>
+      <p class="small muted" style="position:relative;z-index:1;margin:10px 0 0">${TEAM.seedNote[0].toUpperCase()+TEAM.seedNote.slice(1)}. Streak ${TEAM.streak} · Home ${TEAM.home}</p>
+      <div class="form" aria-label="Last five games">${TEAM.form.map(f=>`<span class="f ${f[0]==="W"?"w":"l"}" title="${f[1]}">${f[0]}</span>`).join("")}<span class="muted small">last 5</span></div>
+      <div class="wstat"><span><b>${TEAM.wemby.ppg}</b>PTS</span><span><b>${TEAM.wemby.rpg}</b>REB</span><span><b>${TEAM.wemby.bpg}</b>BLK</span><em>Wemby, ${TEAM.wemby.note}</em></div>
+    </div>
+
+    ${pend.map(x=>resultForm(x)).join("")}
+
+    <div class="stack">
+      <div class="sec-head"><h3>Predict</h3><span class="muted small">up to +80 XP</span></div>
+      ${g?predictHTML(g):`<div class="card"><p style="margin:0">No upcoming games loaded. The schedule refreshes with the next update.</p></div>`}
+    </div>
+
+    ${railHTML("Watch",watchFresh()?[WATCH.stories.find(x=>x.id===WATCH.spurs.game),...WATCH.spurs.more,...(WATCH.reels||[]).filter(r=>r.spurs)]:[])}
+    ${watchFresh()&&WATCH.spurs.quotes.length?`<div class="stack"><div class="sec-head"><h3>Quotes</h3><span class="muted small">swipe</span></div><div class="rail qrail">${WATCH.spurs.quotes.map(q=>`<blockquote class="quote"><p>“${q.q}”</p><footer>${q.who}, ${q.ctx} · <a href="${q.src}" target="_blank" rel="noopener">source</a></footer></blockquote>`).join("")}</div></div>`:""}
+
+    <div class="stack">
+      <div class="sec-head"><h3>Recaps</h3><span class="muted small">+15 XP each</span></div>
+      ${RECAPS.map((r,i)=>recapHTML(r,i===0)).join("")}
+    </div>
+
+    <div class="stack">
+      <div class="sec-head"><h3>Storylines</h3><span class="muted small">tap to open</span></div>
+      ${STORYLINES.map(s=>`<details class="card story fold"><summary><span class="sumtxt"><span class="tag">${s.tag}</span><h3>${s.title}</h3></span></summary><div class="foldbody"><p style="margin:0">${s.body}</p><div class="slang"><b>Why it matters:</b> ${s.why}</div><div class="line"><q>${s.line}</q></div></div></details>`).join("")}
+    </div>
+
+    ${(()=>{ const up=GAMES.filter(x=>!isLocked(x)); if(!up.length) return ""; const row=x=>`<div class="cal-row"><b>${x.home?"vs":"@"} ${x.abbr}</b><span>${tipLabel(x.tip)}${x.oppRec?` · ${x.opp} (${x.oppRec})`:` · ${x.opp}`}<br><span class="muted small">TV: ${x.tv}${S.picks[x.id]?" · Pick made ✓":""}</span></span></div>`;
+      return `<div class="card"><h3>Next games</h3><div class="cal" style="margin-top:8px">${up.slice(0,3).map(row).join("")}</div>${up.length>3?`<details class="sched-more"><summary>Full schedule (${up.length-3} more)</summary><div class="cal">${up.slice(3).map(row).join("")}</div></details>`:""}</div>`; })()}
+    <p class="src">Sources: ${TEAM.sources.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(" · ")}</p>
+  </section>`;
+  wireTeam(v);
+}
+function predictHTML(g){
+  const p=S.picks[g.id]||{};
+  const done=!!S.picks[g.id];
+  const opt=(k,val,label)=>`<button class="pk ${p[k]===val?"on":""}" data-k="${k}" data-v="${val}" ${done?"disabled":""}>${label}</button>`;
+  return `<div class="card predict" data-g="${g.id}">
+    <div class="matchup"><span>${g.home?`${g.abbr} @ SAS`:`SAS @ ${g.abbr}`}</span><em>${countdown(g.tip)}</em></div>
+    <p class="small muted" style="margin:0">${tipLabel(g.tip)} · ${g.tv}. ${g.hook}</p>
+    <div><div class="diff">1. Who wins?</div><div class="pks">${opt("winner","SAS","Spurs")}${opt("winner","OPP",g.abbr)}</div></div>
+    <div><div class="diff">2. Pick one Wemby prop</div><div class="pks">${opt("prop","pts",`Points ${PROPS.pts.line}`)}${opt("prop","blk",`Blocks ${PROPS.blk.line}`)}</div>
+      <div class="pks" style="margin-top:8px">${opt("side","over","Over")}${opt("side","under","Under")}</div></div>
+    <p class="small muted" style="margin:0">${PROPS.pts.line} points is about his season average. Over/under means: will he beat that number or not? Picks lock at tip-off.</p>
+    ${done?`<div class="why"><b style="color:var(--good)">Locked in</b><p style="margin:6px 0 0">${p.winner==="SAS"?"Spurs":g.abbr} win · Wemby ${p.side} ${PROPS[p.prop].line} ${p.prop==="pts"?"points":"blocks"}. Check back after the game.</p></div>`
+      :`<button class="cta" id="lockPick">Lock it in</button>`}
+  </div>`;
+}
+function resultForm(g){
+  const p=S.picks[g.id];
+  return `<div class="card predict" data-res="${g.id}">
+    <div class="matchup"><span>Final: ${g.home?`${g.abbr} @ SAS`:`SAS @ ${g.abbr}`}</span><em>awaiting result</em></div>
+    <p class="small" style="margin:0">Your pick: ${p.winner==="SAS"?"Spurs":g.abbr} win, Wemby ${p.side} ${PROPS[p.prop].line} ${p.prop==="pts"?"points":"blocks"}. Know the final? Enter it to score your pick.</p>
+    <div class="resgrid">
+      <label for="rs-${g.id}">Spurs pts<input id="rs-${g.id}" inputmode="numeric" type="number" min="0" max="250"></label>
+      <label for="ro-${g.id}">${g.abbr} pts<input id="ro-${g.id}" inputmode="numeric" type="number" min="0" max="250"></label>
+      <label for="rp-${g.id}">Wemby pts<input id="rp-${g.id}" inputmode="numeric" type="number" min="0" max="100"></label>
+      <label for="rb-${g.id}">Wemby blk<input id="rb-${g.id}" inputmode="numeric" type="number" min="0" max="20"></label>
+    </div>
+    <button class="cta ghost" data-score="${g.id}">Score my pick</button>
+  </div>`;
+}
+function recapHTML(r,open){
+  const read=S.recapsRead.includes(r.id);
+  return `<details class="card recap fold" ${open?"open":""}><summary><span class="sumtxt"><span class="tag">${r.date} · ${r.score}</span><h3>${r.title}</h3></span></summary>
+    <div class="stack" style="margin-top:12px">
+      <ol class="sum">${r.summary.map(x=>`<li>${x}</li>`).join("")}</ol>
+      <div><span class="statbig" style="font-size:24px">${r.stat.big}</span><p style="margin:8px 0 0">${r.stat.text}</p></div>
+      <div class="slang">${r.slang.map(x=>`<div><b>${x[0]}:</b> ${x[1]}</div>`).join("")}</div>
+      <div class="line"><q>${r.line}</q><div class="row"><button class="btn-s" data-rcopy="${r.id}">Copy</button><button class="btn-s ${read?"on":""}" data-rread="${r.id}">${read?"✓ Got the recap":"Got it · +15 XP"}</button></div></div>
+    </div></details>`;
+}
+function wireTeam(v){
+  wireWatch(v);
+  const card=v.querySelector(".predict[data-g]");
+  if(card){
+    const gid=card.dataset.g; const draft={};
+    const btn=card.querySelector("#lockPick");
+    card.querySelectorAll(".pk").forEach(b=>b.onclick=()=>{
+      draft[b.dataset.k]=b.dataset.v;
+      card.querySelectorAll(`.pk[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.toggle("on",x===b));
+      card.querySelectorAll(`.pks[data-need="${b.dataset.k}"]`).forEach(x=>x.classList.remove("need"));
+    });
+    if(btn) btn.onclick=()=>{
+      const miss=["winner","prop","side"].filter(k=>!draft[k]);
+      if(miss.length){ miss.forEach(k=>{ const el=card.querySelector(`.pk[data-k="${k}"]`); if(el) el.parentElement.classList.add("need"); }); toast(miss[0]==="winner"?"Pick a winner first.":miss[0]==="prop"?"Choose points or blocks.":"Choose over or under."); return; }
+      const g=GAMES.find(x=>x.id===gid); if(isLocked(g)){ toast("Too late. That game already tipped off."); render(); return; }
+      S.picks[gid]={...draft,at:Date.now(),graded:false}; markActive(); addXP(10,"Pick locked"); checkProgress(); save(); render();
+    };
+  }
+  v.querySelectorAll("[data-score]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.score, n=k=>parseInt(document.getElementById(k+"-"+id).value,10);
+    const f={sas:n("rs"),opp:n("ro"),wpts:n("rp"),wblk:n("rb")};
+    if(Object.values(f).some(x=>isNaN(x))){ toast("Fill in all four numbers first."); return; }
+    if(f.sas===f.opp){ toast("NBA games can't end in a tie. Check the score."); return; }
+    S.picks[id].selfFinal=f; gradePick(GAMES.find(g=>g.id===id)); render();
+  });
+  v.querySelectorAll("[data-rread]").forEach(b=>b.onclick=()=>{ const id=b.dataset.rread; if(S.recapsRead.includes(id)) return; S.recapsRead.push(id); markActive(); addXP(15,"Recap read"); checkProgress(); save(); render(); });
+  v.querySelectorAll("[data-rcopy]").forEach(b=>b.onclick=()=>{ const r=RECAPS.find(x=>x.id===b.dataset.rcopy); copyText(r.line,b.closest(".line").querySelector("q")); });
+}
+
+/* pixel basketball sprite for the wordmark */
+(function(){ const n=12,c=5.5; let r=""; for(let y=0;y<n;y++) for(let x=0;x<n;x++){ const d=Math.hypot(x-c,y-c); if(d>5.6) continue; let col=d>4.7?"#7a2a00":(x===6||y===6||Math.abs(Math.hypot(x+3,y-c)-6.2)<.6||Math.abs(Math.hypot(x-14,y-c)-6.2)<.6)?"#4a1a00":((x+y)%3===0?"#ff8a3d":"#ff6b1a"); if(x<5&&y<4&&d<4.2) col="#ffb27a"; r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`; }
+  const m=document.querySelector(".mark"); m.insertAdjacentHTML("afterbegin",`<svg class="pxball" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`); })();
+
+/* ============ BOOT ============ */
+function onboarding(){
+  if(S.onboarded) return;
+  const steps=[
+    {t:"Read the brief",d:"Every morning: last night's 3 biggest stories, a stat and lines you can actually say. Reading it is challenge 1."},
+    {t:"Earn money balls",d:"Take the 3-question quiz. Each right answer loads a money ball into your shootout rack. Money balls count double."},
+    {t:"Shoot, level up, keep the streak",d:"Your shootout score feeds your XP, from Rookie to Hall of Famer. Play daily for your streak; one weekly timeout saves you if you miss a day."}
+  ];
+  let i=0; const r=$("#modalRoot");
+  const show=()=>{ const st=steps[i];
+    r.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="How to play"><div class="box onboard"><div class="eyebrow">How to play · ${i+1} of 3</div><div class="obnum">${i+1}</div><h2>${st.t}</h2><p class="muted" style="margin:0">${st.d}</p><div class="dots">${steps.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="cta" id="obNext">${i<2?"Next":"Let's play"}</button>${i<2?`<button class="linkbtn" id="obSkip">Skip</button>`:""}</div></div>`;
+    $("#obNext").onclick=()=>{ if(i<2){ i++; show(); } else done(); }; const sk=$("#obSkip"); if(sk) sk.onclick=done; $("#obNext").focus(); };
+  const done=()=>{ S.onboarded=true; save(); r.innerHTML=""; };
+  show();
+}
+function start(){ migrateLevels(); rollover(); render(); onboarding(); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ if(tab==="cards" || (tab==="play" && !(G&&(G.running||G.over)))) render(); });
+start();
+</script>
+
+<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
