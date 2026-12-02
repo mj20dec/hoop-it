@@ -4,9 +4,9 @@
 
 [**▶ Try the demo**](https://mj20dec.github.io/hoop-it/) · works best on a phone · add it to your home screen to install it
 
-![Five Hoop it screens: daily game plan, brief, quiz, team view and Rookie camp](docs/hero.png)
+![Five Hoop it screens: daily game plan, brief, quiz, team picker and team view](docs/hero.png)
 
-> This is a portfolio snapshot. The data (scores, standings, stories, quiz questions) is frozen at **December 2, 2026**. In the version I use day to day, a scheduled job checks the news each morning after games and refreshes the brief, quiz and team data.
+> **Demo mode.** This is a frozen portfolio snapshot: scores, standings, stories, quiz questions and schedules are fixed at **December 2, 2026**, and the app's clock is frozen there too, so every upcoming game stays open for predictions. Pick any of 8 featured teams and the team tab, home card and prediction game adapt to it. In the version I use day to day, a scheduled job checks the news each morning after games and refreshes everything.
 
 ---
 
@@ -46,7 +46,8 @@ Existing sports apps are built for fans who already care. They lead with scores 
 - **Daily streak with a weekly timeout:** missing a day uses your one timeout for the week instead of breaking the streak. Life happens, and a broken streak is the top reason people quit habit apps.
 - **Six badges** with basketball names: Triple-double (brief + quiz + shootout in one day), Buzzer beater, Hot hand, Sixth Man of the Year (7-day streak), Film room (10 concepts learned) and Camp graduate.
 - **Rookie camp:** 20 two-minute lessons over four weeks (game basics, box scores, the league map, strategy and culture) for the evergreen knowledge the daily brief assumes.
-- **Team view (demo profile: Spurs fan):** record, form, next games in *your* time zone, and a low-stakes prediction game (winner + one player prop) that teaches what an over/under is.
+- **Pick your team:** choose from 8 featured teams (Spurs, Knicks, Lakers, Warriors, Celtics, Thunder, Heat, 76ers). Each gets its own record, last five games, star player stats, recap, storylines and rivals, plus next games in *your* time zone. The other 22 teams show a "coming soon" note.
+- **Prediction game:** pick the winner and one prop for your team's star (points, assists, threes, rebounds or blocks, depending on the player). It's a low-stakes way to learn what an over/under is.
 - **Ask the coach:** plain-language answers to "what does that mean?" questions. In this demo it falls back to a built-in glossary.
 
 ## Design choices
@@ -85,7 +86,7 @@ Existing sports apps are built for fans who already care. They lead with scores 
 - **Event logging**, so the metrics above can be measured instead of estimated
 - **Spaced review** of missed questions and camp concepts
 - **Push reminders** for the morning brief and streak protection
-- **Pick your team** during onboarding (the demo profile is a Spurs fan)
+- **All 30 teams** in the team picker, refreshed daily
 - **Testing with 5 to 10 classmates** to validate the north star
 
 ## Run it locally

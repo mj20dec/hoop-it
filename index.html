@@ -325,6 +325,16 @@ h3{font-size:12px;font-weight:400;letter-spacing:.02em}
 .toast{font-weight:700;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--pink)}
 .sec-head .muted.small{font-family:var(--font-display);font-size:10px}
 
+.team-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.team-head .btn-s{flex:none}
+.teampick{display:grid;grid-template-columns:1fr;gap:10px}
+.tp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:linear-gradient(135deg,#22223a,#14132e);border:2px solid #c4c4d4;padding:12px 14px;clip-path:var(--notch);color:var(--chalk);min-height:56px}
+.tp.on{border-color:var(--gold)}
+.tp-chip{flex:none;width:22px;height:22px;background:var(--tc);box-shadow:inset 0 0 0 3px rgba(0,0,0,.35)}
+.tp-txt{display:flex;flex-direction:column;gap:2px}
+.tp-txt b{font-size:16px}
+.tp-txt span{font-size:13px;color:var(--muted)}
+@media (min-width:520px){.teampick{grid-template-columns:1fr 1fr}}
 .teamcard{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:linear-gradient(135deg,#22223a,#14132e);border:2px solid #c4c4d4;padding:14px;clip-path:var(--notch);position:relative}
 .teamcard::after{content:"\203A";position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--muted)}
 .tc-top{display:flex;justify-content:space-between;align-items:center;padding-right:18px}
@@ -618,7 +628,7 @@ const BRIEF = {
   date: "2026-12-01",
   label: "Tuesday, Dec 1 · from Monday night",
   stories: [
-    { tag: "Your Spurs", title: "No Wemby, no Harper, and the Spurs fall in Milwaukee",
+    { tag: "Spurs", title: "No Wemby, no Harper, and the Spurs fall in Milwaukee",
       score: [["Bucks",132],["Spurs",125]], note: "Final",
       body: "It was the second night of a back-to-back, so Wemby sat out to manage his lower back, and Dylan Harper rested a sore left hip. Milwaukee led 102-82 after three quarters. The Spurs won the fourth 43-30 and got within five with 58 seconds left on a Julian Champagnie three, but ran out of time. Castle and Champagnie scored 27 each. The Spurs are 17-5 and still lead the West.",
       slang: [["Back-to-back","Games on two nights in a row. Teams often rest stars on the second night."],["Short-handed","Playing without some of your key players."]],
@@ -880,8 +890,8 @@ const CAMP=[
   {id:"c11",w:3,t:"30 teams, two conferences",concept:"Conferences",cards:[
     ["East and West","30 teams: 15 in the Eastern Conference and 15 in the Western. Each conference has 3 divisions of 5. The playoffs are seeded inside each conference."],
     ["The map","MAP"],
-    ["Your neighborhood","The Spurs play in the West's Southwest Division with Dallas, Houston, Memphis and New Orleans. Division rivals meet 4 times a season."]],
-    say:"“Who's your team? I'm a Spurs guy, Western Conference.”",
+    ["Your neighborhood","Every team has a division. The Spurs, for example, play in the West's Southwest Division with Dallas, Houston, Memphis and New Orleans. Division rivals meet 4 times a season."]],
+    say:"“Who's your team? Mine plays in the West, so I care about the Western Conference standings.”",
     check:{q:"Which conference are the San Antonio Spurs in?",a:["Western","Eastern","Central","Pacific"],c:0,why:"Southwest Division, Western Conference."}},
   {id:"c12",w:3,t:"Reading the standings",concept:"Standings",cards:[
     ["Record and PCT","Teams are ranked by winning percentage. A 15-3 record is .833."],
@@ -1035,7 +1045,7 @@ function save(){
   clearTimeout(saveTimer);
   if(docRef) saveTimer=setTimeout(()=>{ docRef.set(JSON.parse(JSON.stringify(S))).then(()=>setSync("Progress saved to your account")).catch(()=>setSync("Saving on this device")); },700);
 }
-const BUILD="demo-1";
+const BUILD="demo-2";
 function setSync(t){ syncLabel=t; const el=document.getElementById("sync"); if(el) el.textContent=t+" · "+BUILD; }
 function showErr(m){ const el=document.getElementById("errbar"); if(!el) return; el.textContent="Something broke ("+BUILD+"): "+String(m).slice(0,200)+". Try reloading the page."; el.classList.add("show"); }
 window.addEventListener("error",e=>showErr(e.message||"error"));
@@ -1139,18 +1149,18 @@ const TABS = [
   {id:"home",label:"Home",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="10"/><rect x="9" y="6" width="6" height="4"/><path d="M7 13h10M8 13l1.5 8M12 13v8M16 13l-1.5 8M8.5 17h7" stroke-linecap="round"/></svg>'},
   {id:"brief",label:"Brief",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke-linecap="round"/></svg>'},
   {id:"play",label:"Play",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5.5c2.5 2 3.6 4 3.6 6.5S8.5 16.5 6 18.5M18 5.5c-2.5 2-3.6 4-3.6 6.5s1.1 4.5 3.6 6.5"/></svg>'},
-  {id:"team",label:"Spurs",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2.5L4 4l1 6 2-.5V21h10V9.5l2 .5 1-6-4-1.5c-.6 1.6-2.2 2.6-4 2.6S8.6 4.1 8 2.5z" stroke-linejoin="round"/><path d="M10 13h4M12 11v6" stroke-linecap="round"/></svg>'},
+  {id:"team",label:"Team",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2.5L4 4l1 6 2-.5V21h10V9.5l2 .5 1-6-4-1.5c-.6 1.6-2.2 2.6-4 2.6S8.6 4.1 8 2.5z" stroke-linejoin="round"/><path d="M10 13h4M12 11v6" stroke-linecap="round"/></svg>'},
   {id:"camp",label:"Learn",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="6"/><path d="M13 9.5L21 6v5l-6 1.5M3 4l4 4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="14" r="1.5" fill="currentColor"/></svg>'},
 ];
 let tab="home", playMode=null;
-function go(t){ tab=t; playMode=null; campOpen=null; stopGame(); render(); window.scrollTo(0,0); }
+function go(t){ tab=t; playMode=null; teamPicking=false; campOpen=null; stopGame(); render(); window.scrollTo(0,0); }
 function renderTabs(){
   const d=D();
   const ng=nextGame();
-  const nextTab=!d.brief?"brief":!(d.quiz&&d.quiz.done)||!d.game?"play":(ng&&!S.picks[ng.id])?"team":(campNext()&&!campDoneToday())?"camp":null;
+  const nextTab=!d.brief?"brief":!(d.quiz&&d.quiz.done)||!d.game?"play":(!S.team||(ng&&!S.picks[ng.id]))?"team":(campNext()&&!campDoneToday())?"camp":null;
   const dot={}; if(nextTab) dot[nextTab]=true;
   const cur=(tab==="cards"||tab==="coach")?"camp":tab;
-  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab ${cur===t.id?"on":""}" data-t="${t.id}" aria-label="${t.label}${dot[t.id]?" (next step)":""}" ${cur===t.id?'aria-current="page"':""}>${t.icon}<span>${t.label}</span>${dot[t.id]&&cur!==t.id?'<i class="badge-dot"></i>':""}</button>`).join("");
+  $("#tabs").innerHTML=TABS.map(t=>`<button class="tab ${cur===t.id?"on":""}" data-t="${t.id}" aria-label="${t.label}${dot[t.id]?" (next step)":""}" ${cur===t.id?'aria-current="page"':""}>${t.icon}<span>${t.id==="team"&&S.team?TEAM.nick:t.label}</span>${dot[t.id]&&cur!==t.id?'<i class="badge-dot"></i>':""}</button>`).join("");
   $("#tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>go(b.dataset.t));
 }
 function render(){
@@ -1208,8 +1218,8 @@ function viewHome(v){
 function viewBrief(v){
   const d=D(); const stale=BRIEF.date!==today();
   const fresh=watchFresh();
-  const spursStory=s=>s.score.some(t=>/spurs/i.test(t[0]));
-  const spursVid=fresh?WATCH.spurs.game:null;
+  const spursStory=s=>S.team&&s.score.some(t=>t[0].includes(TEAM.nick));
+  const spursVid=fresh&&S.team==="SAS"?WATCH.spurs.game:null;
   const vids=[...(fresh?BRIEF.stories.map((s,i)=>WATCH.stories[i]).filter(w=>w&&w.id!==spursVid):[]),...(fresh?[WATCH.nightly,WATCH.top10]:[]),...(fresh?(WATCH.reels||[]).filter(r=>!r.spurs):[]),clipVid()];
   v.innerHTML=`<section class="view">
     <div><div class="eyebrow">${BRIEF.label}</div><h2 style="margin-top:6px">The daily brief</h2>
@@ -1223,7 +1233,7 @@ function viewBrief(v){
         <div class="slang">${s.slang.map(x=>`<div><b>${x[0]}:</b> ${x[1]}</div>`).join("")}</div>
         <div class="chips"><button class="chip ${S.concepts.includes(s.concept)?"learned":""}" data-c="${s.concept}">${S.concepts.includes(s.concept)?"✓ Learned":"Got it: "+s.concept}</button></div>
       </div>
-      <div class="acts"><button class="morebtn" data-more>Read more</button>${spursStory(s)?`<button class="morebtn" data-go="team">Spurs recap and video ›</button>`:""}</div>
+      <div class="acts"><button class="morebtn" data-more>Read more</button>${spursStory(s)?`<button class="morebtn" data-go="team">${TEAM.nick} recap ›</button>`:""}</div>
     </article>`).join("")}
     <article class="card story">
       <span class="tag">Stat worth knowing</span>
@@ -1252,7 +1262,7 @@ function viewBrief(v){
 
 /* ============ PLAY: quiz then shootout ============ */
 function seeded(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;} return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return ((h^=h>>>16)>>>0)/4294967296;}; }
-const liveQ = q => q.cat!=="results" || (q.day && daysBetween(q.day,today())>=0 && daysBetween(q.day,today())<=6);
+const liveQ = q => q.cat!=="results" || (q.day && daysBetween(q.day,DEMO_DAY)>=0 && daysBetween(q.day,DEMO_DAY)<=6);
 function pickQuiz(){
   const t=tier(), rnd=seeded(today()+"q");
   const out=[];
@@ -1661,8 +1671,8 @@ function drawArt(c,p){
   if(p.pose==="defend"){ A(hx+8,ty+1,7,2); A(hx-9,ty+1,7,2); A(hx+14,ty-1,1,3); A(hx-9,ty-1,1,3); }
 }
 
-/* ============ MY TEAM: SPURS (data checked Nov 28, 2026) ============ */
-const TEAM = {
+/* ============ DEMO TEAM DATA: SPURS (frozen Dec 2, 2026) ============ */
+const SAS_TEAM = {
   name:"San Antonio Spurs", short:"SAS", asOf:"Dec 1, 2026",
   record:"17-5", seed:"1st in the West", seedNote:"still the West leader after Monday's loss; Houston won its fourth straight to tie for second", streak:"L1", home:"9-3",
   form:[["W","@SAC 123-107"],["L","@POR 111-116"],["W","LAL 99-96"],["W","BOS 126-105"],["L","@MIL 125-132"]],
@@ -1670,7 +1680,7 @@ const TEAM = {
   tz:undefined, /* viewer's own time zone */
   sources:[["AP via CBS Sports: Bucks 132, Spurs 125","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_SA@MIL"],["AP via CBS Sports: Rockets 110, Lakers 105","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_LAL@HOU"],["Spurs game notes (season stats)","https://www.nba.com/gamenotes/spurs.pdf"],["AP: Cup quarterfinals set","https://wtop.com/national/2026/11/nba-cup-quarterfinals-set-celtics-pistons-76ers-hawks-spurs-mavericks-grizzlies-trail-blazers"]]
 };
-const GAMES = [
+const SAS_GAMES = [
   {id:"g1129",opp:"Boston Celtics",abbr:"BOS",home:true,tip:"2026-11-29T21:00:00Z",tv:"NBA TV",oppRec:"12-7",hook:"Boston is the East wild card in the Cup and just lost 87-86 to Atlanta. A rare afternoon tip in Texas."},
   {id:"g1130",opp:"Milwaukee Bucks",abbr:"MIL",home:false,tip:"2026-12-01T01:00:00Z",tv:"League Pass",oppRec:"3-18",hook:"The first Bucks season without Giannis in over a decade. They're 3-18, but Kel'el Ware's 30 and 13 just beat OKC."},
   {id:"g1202",opp:"Toronto Raptors",abbr:"TOR",home:true,tip:"2026-12-03T01:00:00Z",tv:"League Pass",oppRec:"8-11",hook:"Moved up a day to make room for the Cup. Scottie Barnes just tied his career high with 41. The last game before the quarterfinal in Dallas."},
@@ -1681,13 +1691,12 @@ const GAMES = [
 ];
 /* Official finals get added here when the app is refreshed; until then you can enter the final yourself.
    dnp: Wemby did not play, so prop picks are void. */
-const FINALS = {
+const SAS_FINALS = {
   g1127:{sas:99,opp:96,wpts:25,wblk:2},
   g1129:{sas:126,opp:105,wpts:40,wblk:7},
   g1130:{sas:125,opp:132,wpts:0,wblk:0,dnp:true}
 };
-const PROPS = {pts:{label:"Wemby points",line:28.5},blk:{label:"Wemby blocks",line:3.5}};
-const RECAPS = [
+const SAS_RECAPS = [
   {id:"r1130",date:"Mon, Nov 30",title:"Short-handed Spurs rally late but fall in Milwaukee",score:"Bucks 132, Spurs 125",
    summary:["Wemby sat out the second night of the back-to-back to manage his lower back, and Dylan Harper rested a sore left hip.","Milwaukee closed the first quarter on a 17-3 run, made 14 threes in the first half and led 102-82 after three.","The Spurs won the fourth 43-30, and Julian Champagnie's three made it 126-121 with 58 seconds left. Castle and Champagnie scored 27 each. The Spurs are 17-5 and still lead the West."],
    stat:{big:"20",text:"Threes made by the Bucks, a season high. That's 60 points from deep alone."},
@@ -1794,75 +1803,276 @@ function wireWatch(v){
   }));
 }
 
-const STORYLINES = [
-  {tag:"Race for No. 1",title:"Spurs vs. Lakers for the top seed",
-   body:"The Spurs beat the Lakers 99-96 on Friday and are now 16-4, half a game ahead of LA (15-4) for the best record in the West. They've also won the first of three meetings this season, and head-to-head is the first tiebreaker for playoff seeding.",
+const SAS_STORYLINES = [
+  {tag:"Race for No. 1",title:"Three teams, half a game apart",
+   body:"The Spurs and Rockets are both 17-5, with the Lakers (16-5) half a game back. San Antonio beat LA 99-96 on Nov 27, but Houston beat the Spurs in October, and head-to-head is the first tiebreaker for playoff seeding.",
    why:"The No. 1 seed gets home court for the whole West playoffs. Home court matters most in a Game 7.",
-   line:"The Spurs just beat the Lakers and took over first in the West. That win could matter again in April."},
+   line:"The top of the West is three teams within half a game. Every head-to-head game counts double now."},
   {tag:"Unfinished business",title:"The Finals loss to the Knicks",
    body:"San Antonio reached the 2026 Finals and lost 4-1 to New York, with Jalen Brunson scoring 45 in the clincher in San Antonio. This team's whole season is about getting back.",
    why:"A young team that lost in the Finals usually takes the next step. That's the hope in San Antonio.",
    line:"They lost to the Knicks in the Finals last year, so anything short of a title is a letdown now."},
   {tag:"Rival to watch",title:"OKC and the reigning MVP",
-   body:"The Thunder beat the Spurs on opening night (116-104). OKC is only 10-9 after losing to Minnesota on Wednesday, and it's out of the NBA Cup, with three starters hurt. But they won the 2025 title and SGA is the back-to-back MVP.",
+   body:"The Thunder beat the Spurs on opening night (116-104). OKC is only 11-10 and out of the NBA Cup, with Chet Holmgren, Jalen Williams and Cason Wallace all hurt. But they won the 2025 title and SGA is the back-to-back MVP.",
    why:"Wemby vs. Chet Holmgren is the league's tallest rivalry: two skinny 7-footers who were both up for Defensive Player of the Year.",
    line:"OKC's struggling for now, but nobody wants the Thunder in a playoff series."},
-  {tag:"The chase pack",title:"Minnesota, Houston and Memphis lurk",
-   body:"Memphis (15-5) is a game back, and Houston (14-5) a game and a half. Houston beat San Antonio in October, and Memphis just won its Cup group.",
+  {tag:"The chase pack",title:"Houston and Memphis lurk",
+   body:"Houston (17-5) has won four straight and is tied with the Spurs. Memphis (15-7) is two games back and just won its Cup group.",
    why:"Only the top 6 seeds skip the Play-In, and the top 4 get home court in round one. A few bad weeks can drop you a lot of places.",
    line:"The West is stacked. One game back is nothing in November."},
-  {tag:"Next man up",title:"Almost everybody's back",
-   body:"Wemby (back), Fox (shin) and Dylan Harper (hip) all missed games last week. All three played Friday: Harper scored 14 off the bench in his return, and Fox hit the clinching free throws. Tobias Harris (calf) is still out.",
-   why:"Depth wins in the regular season, and a healthy rotation matters even more in a one-game Cup knockout.",
-   line:"They won without Wemby, Fox and Harper last week. Now they're back, just in time for the Cup knockouts."}
+  {tag:"Next man up",title:"Managing Wemby's back",
+   body:"Wemby (back), Fox (shin) and Dylan Harper (hip) all missed games in late November. Wemby and Harper sat again Monday in Milwaukee, the second night of a back-to-back. That was rest, not a new injury.",
+   why:"Depth wins in the regular season, and a fresh Wemby matters most in Friday's one-game Cup quarterfinal in Dallas.",
+   line:"They're careful with Wemby's back on back-to-backs. Friday's Cup game in Dallas is the one they're saving him for."}
 ];
+
+/* ============ DEMO TEAMS (frozen snapshot, Dec 2, 2026) ============
+   8 featured teams. Standings from ESPN (after Dec 1 games); schedules from ESPN scoreboards;
+   recaps from AP game stories. This demo is never refreshed. */
+const DEMO_SOURCES=[["ESPN standings","https://www.espn.com/nba/standings"]];
+const OTHER_TEAMS="Atlanta, Brooklyn, Charlotte, Chicago, Cleveland, Dallas, Denver, Detroit, Houston, Indiana, LA Clippers, Memphis, Milwaukee, Minnesota, New Orleans, Orlando, Phoenix, Portland, Sacramento, Toronto, Utah, Washington";
+const TEAMS = {
+SAS:{team:Object.assign(SAS_TEAM,{nick:"Spurs",conf:"West",color:"#c4ced4",seed:"2nd in the West",seedNote:"tied with Houston at 17-5 for the West lead; Houston holds the tiebreaker for now",
+      star:{name:"Victor Wembanyama",short:"Wemby",stats:[[SAS_TEAM.wemby.ppg,"PTS"],[SAS_TEAM.wemby.rpg,"REB"],[SAS_TEAM.wemby.bpg,"BLK"]],note:SAS_TEAM.wemby.note}}),
+     games:SAS_GAMES,finals:SAS_FINALS,recaps:SAS_RECAPS,storylines:SAS_STORYLINES,
+     props:{pts:{label:"Wemby points",short:"Points",unit:"points",line:28.5},blk:{label:"Wemby blocks",short:"Blocks",unit:"blocks",line:3.5}}},
+
+NYK:{team:{name:"New York Knicks",short:"NYK",nick:"Knicks",conf:"East",color:"#f58426",asOf:"Dec 1, 2026",
+      record:"12-9",seed:"6th in the East",seedNote:"three straight losses; a game and a half behind the 13-7 pack of Miami, Detroit and Atlanta",streak:"L3",home:"7-5",
+      form:[["W","IND 113-106"],["W","CLE 121-102"],["L","MIA 105-108"],["L","ATL 108-132"],["L","@CHI 117-123"]],
+      star:{name:"Jalen Brunson",short:"Brunson",stats:[["26.2","PTS"],["6.0","AST"],["3.1","REB"]],note:"through 19 games, per StatMuse"},
+      sources:[["AP via ESPN: Bulls 123, Knicks 117","https://www.espn.com/nba/recap?gameId=401910071"],["StatMuse scoring leaders","https://www.statmuse.com/nba/ask/2026-2027-nba-points-leader"]]},
+    props:{pts:{label:"Brunson points",short:"Points",unit:"points",line:25.5},blk:{label:"Brunson assists",short:"Assists",unit:"assists",line:5.5}},
+    games:[
+      {id:"NYK-1202",opp:"Milwaukee Bucks",abbr:"MIL",home:false,tip:"2026-12-03T01:00:00Z",tv:"League Pass",oppRec:"4-18",hook:"Second night of a back-to-back, but Milwaukee is 4-18 in its first season without Giannis. A must-win to stop the skid."},
+      {id:"NYK-1206",opp:"Washington Wizards",abbr:"WSH",home:true,tip:"2026-12-06T23:00:00Z",tv:"League Pass",oppRec:"7-14",hook:"A Sunday at the Garden against a team that has lost three straight."},
+      {id:"NYK-1210",opp:"Charlotte Hornets",abbr:"CHA",home:false,tip:"2026-12-11T00:00:00Z",tv:"League Pass",oppRec:"5-14",hook:"The Knicks aren't in the Cup knockouts, so this is a regular-season game slotted into Cup week."},
+      {id:"NYK-1212",opp:"Miami Heat",abbr:"MIA",home:false,tip:"2026-12-13T01:30:00Z",tv:"ABC",oppRec:"13-7",hook:"Prime time on ABC against Giannis's new team. Miami won 108-105 at the Garden on Nov 27."},
+      {id:"NYK-1214",opp:"Houston Rockets",abbr:"HOU",home:false,tip:"2026-12-15T01:30:00Z",tv:"League Pass",oppRec:"17-5",hook:"Houston is 12-1 at home. A real test on the road."}],
+    finals:{},
+    recaps:[{id:"NYK-r1201",date:"Tue, Dec 1",title:"Knicks blow a 17-point lead in Chicago",score:"Bulls 123, Knicks 117",
+      summary:["The Knicks led 88-71 early in the third quarter. Chicago answered with an 18-2 run and took the lead for good with six minutes left.","New York did not attempt a single free throw in the second half. Chicago went 21 of 23 from the line for the game.","Brunson scored 27 on 13-of-30 shooting, Mikal Bridges had a season-high 22, and Karl-Anthony Towns made it 20 straight double-doubles to start the season. The Knicks have lost three in a row."],
+      stat:{big:"0",text:"Knicks free throws after halftime. Chicago's Tre Jones took 10 by himself, off the bench."},
+      line:"Up 17 in Chicago and they still lost. Zero free throws in the second half is a tough way to drop three straight.",
+      slang:[["Blow a lead","Lose a game you were comfortably winning."],["Double-double","Ten or more in two stat categories, usually points and rebounds."]]}],
+    storylines:[
+      {tag:"Champs in a slump",title:"Defending champs, rough week",body:"The Knicks beat the Spurs in the 2026 Finals, but they've lost three straight: by 3 to Miami, by 24 at home to Atlanta, then the collapse in Chicago. At 12-9 they're sixth in the East.",why:"Sixth is the last seed that skips the Play-In. Slip to seventh and you need to win an extra mini-tournament just to make the playoffs.",line:"The champs are 12-9 and lost three straight. Nobody panics in December, but the East is crowded."},
+      {tag:"Streak watch",title:"KAT's double-double run",body:"Karl-Anthony Towns has a double-double in every game this season, 20 straight, a Knicks record to open a season. He also leads the league at 13.4 rebounds a game.",why:"A big man who rebounds every night gives his team extra possessions. Steady beats flashy over 82 games.",line:"KAT has 20 straight double-doubles to open the season. That's a franchise record."},
+      {tag:"Rival to watch",title:"Knicks vs. Heat, with Giannis",body:"Miami won 108-105 at Madison Square Garden on Nov 27, and the teams meet again on Dec 12 on ABC. Knicks-Heat goes back to the 1990s playoff wars and the 2023 playoffs.",why:"Giannis moved to Miami this summer, so an old East rivalry has a new monster in the middle.",line:"Knicks-Heat is back. With Giannis in Miami, Dec 12 is a big one."}]},
+
+LAL:{team:{name:"Los Angeles Lakers",short:"LAL",nick:"Lakers",conf:"West",color:"#fdb927",asOf:"Dec 1, 2026",
+      record:"16-5",seed:"3rd in the West",seedNote:"half a game behind Houston and San Antonio, both 17-5",streak:"L1",home:"8-2",
+      form:[["W","SAC 106-104"],["W","UTA 109-94"],["L","@SAS 96-99"],["W","@MEM 103-95"],["L","@HOU 105-110"]],
+      star:{name:"Luka Dončić",short:"Luka",stats:[["36.4","PTS"],["7.6","AST"],["6.6","REB"]],note:"league-leading scoring, through 18 games (Nov 29)"},
+      sources:[["AP via CBS Sports: Rockets 110, Lakers 105","https://www.cbssports.com/nba/news/rockets-top-lakers-to-win-fourth-straight-tie-for-second-in-west/"],["NBA.com MVP Ladder, Nov 27","https://www.nba.com/news/kia-mvp-ladder-nov-27-2026"]]},
+    props:{pts:{label:"Luka points",short:"Points",unit:"points",line:34.5},blk:{label:"Luka assists",short:"Assists",unit:"assists",line:7.5}},
+    games:[
+      {id:"LAL-1202",opp:"New Orleans Pelicans",abbr:"NOP",home:false,tip:"2026-12-03T01:00:00Z",tv:"League Pass",oppRec:"7-15",hook:"Game four of a five-game road trip. JJ Redick called it as tough a stretch as any."},
+      {id:"LAL-1206",opp:"Oklahoma City Thunder",abbr:"OKC",home:false,tip:"2026-12-07T00:00:00Z",tv:"League Pass",oppRec:"11-10",hook:"Luka vs. SGA: the league's top two scorers in one building."},
+      {id:"LAL-1210",opp:"Utah Jazz",abbr:"UTA",home:true,tip:"2026-12-11T03:00:00Z",tv:"League Pass",oppRec:"5-17",hook:"Back home after the trip. Utah just came back from 21 down to beat Golden State."},
+      {id:"LAL-1214",opp:"New Orleans Pelicans",abbr:"NOP",home:true,tip:"2026-12-15T03:00:00Z",tv:"NBA TV",oppRec:"7-15",hook:"Second meeting with the Pelicans in two weeks."}],
+    finals:{},
+    recaps:[{id:"LAL-r1130",date:"Mon, Nov 30",title:"Tired Lakers fade late in Houston",score:"Rockets 110, Lakers 105",
+      summary:["It was the second night of a back-to-back and the Lakers' third game in four nights. They still led 54-51 at halftime.","Houston opened the fourth on a 7-0 run, and an 11-2 burst made it 96-83. Alperen Sengun had 27 points and 8 assists, Amen Thompson 22.","Luka scored 26 with 9 assists but made only 2 of 11 threes, mostly with Amen Thompson guarding him. The night before, he scored 38 in a win at Memphis."],
+      stat:{big:"2-11",text:"Luka from three. He's shot under 25% from deep in five of his last six games."},
+      line:"Third game in four nights, in Houston, with Amen Thompson on Luka. The Lakers just ran out of gas.",
+      slang:[["Back-to-back","Games on two straight nights. The second one is usually harder."],["Run","A stretch where one team scores a bunch in a row, like 11-2."]]}],
+    storylines:[
+      {tag:"MVP race",title:"Luka leads the league in scoring",body:"Luka is averaging over 36 points a game, the most in the NBA, and topped NBA.com's MVP Ladder on Nov 27, with Wembanyama second.",why:"MVP usually goes to a top scorer on a top team. Luka checks both boxes so far.",line:"Luka's putting up 36 a night. Right now the MVP race is him and Wemby."},
+      {tag:"New era",title:"The first season without LeBron",body:"LeBron James now plays for Philadelphia, so this is fully Luka's team, with Austin Reaves as his sidekick. Reaves had 27 in Sunday's win at Memphis.",why:"When a star changes teams, the whole league reshuffles. The Lakers bet on a younger core built around Luka.",line:"No LeBron for the first time in years, and the Lakers are still 16-5. It's Luka's team now."},
+      {tag:"Rival to watch",title:"The two Texas teams",body:"The Lakers lost at San Antonio (99-96, after leading by 20) and at Houston in the same week. Houston and San Antonio are 17-5, and LA is 16-5.",why:"The No. 1 seed gets home court all the way through the West playoffs.",line:"LA lost to both Texas teams this week. The West's top three are separated by half a game."}]},
+
+GSW:{team:{name:"Golden State Warriors",short:"GSW",nick:"Warriors",conf:"West",color:"#ffc72c",asOf:"Dec 1, 2026",
+      record:"11-10",seed:"10th in the West",seedNote:"holding the last Play-In spot; 9-2 at home but 2-8 on the road",streak:"L1",home:"9-2",
+      form:[["W","BOS 88-87"],["W","SAC 129-110"],["L","@POR 94-116"],["W","LAC 105-103"],["L","UTA 110-114"]],
+      star:{name:"Stephen Curry",short:"Curry",stats:[["27.8","PTS"],["45.7%","3PT"],["3.9","AST"]],note:"in 10 games before his oblique injury on Nov 11"},
+      sources:[["Warriors.com: Curry injury update","https://www.nba.com/warriors/news/stephen-curry-injury-update-20261127"],["AP via ESPN: Jazz 114, Warriors 110","https://www.espn.ph/nba/game/_/gameId/401910075/jazz-warriors"]]},
+    props:{pts:{label:"Curry points",short:"Points",unit:"points",line:26.5},blk:{label:"Curry threes",short:"Threes",unit:"threes",line:4.5}},
+    games:[
+      {id:"GSW-1207",opp:"New Orleans Pelicans",abbr:"NOP",home:false,tip:"2026-12-08T01:00:00Z",tv:"League Pass",oppRec:"7-15",hook:"Added to the schedule after the Warriors missed the Cup knockouts. Curry's rough target date for a return."},
+      {id:"GSW-1210",opp:"Denver Nuggets",abbr:"DEN",home:true,tip:"2026-12-11T03:00:00Z",tv:"League Pass",oppRec:"11-8",hook:"Nikola Jokić at Chase Center, where the Warriors are 9-2."},
+      {id:"GSW-1212",opp:"Cleveland Cavaliers",abbr:"CLE",home:false,tip:"2026-12-13T01:00:00Z",tv:"League Pass",oppRec:"9-12",hook:"Another road game, where Golden State is just 2-8."},
+      {id:"GSW-1214",opp:"Memphis Grizzlies",abbr:"MEM",home:false,tip:"2026-12-15T01:00:00Z",tv:"League Pass",oppRec:"15-7",hook:"Memphis handed the Warriors their only home loss of the season."}],
+    finals:{},
+    recaps:[{id:"GSW-r1201",date:"Tue, Dec 1",title:"Warriors blow a 21-point lead to the Jazz",score:"Jazz 114, Warriors 110",
+      summary:["Golden State led by 21 in the first half and by 13 at halftime.","Utah won the third quarter 27-14 to tie it, then pulled ahead in the fourth. Rookie Ace Bailey scored a season-high 26.","Rookie Yaxel Lendeborg, just named West Rookie of the Month, led the Warriors with 22, and Brandin Podziemski had 21. The loss ended a nine-game home winning streak. Curry missed his ninth straight game."],
+      stat:{big:"13-51",text:"Warriors three-point shooting. Without Curry, the threes stopped falling."},
+      line:"Up 21 at home against Utah and they lost. They really miss Steph.",
+      slang:[["Snap a streak","End a run of wins (or losses)."],["Rookie","A player in his first NBA season."]]}],
+    storylines:[
+      {tag:"Waiting on Steph",title:"Curry's oblique",body:"Curry tore an oblique muscle (along the side of the stomach) on Nov 11 and hasn't played since. He was averaging 27.8 points on 45.7% from three. He was set to be re-checked on Dec 2, with a return targeted around Dec 7.",why:"Golden State is 7-3 with Curry and 4-7 without him. One player swings the whole season.",line:"They're 7-3 with Steph and 4-7 without him. Everything depends on when he's back."},
+      {tag:"Home vs. road",title:"A fortress at home, lost on the road",body:"The Warriors are 9-2 at Chase Center and 2-8 everywhere else, outscored by more than 14 points a game on the road.",why:"Home court helps: your own crowd, familiar rims, no travel. But playoff teams have to win away too.",line:"Warriors are 9-2 at home and 2-8 on the road. Wild split."},
+      {tag:"Rookie to watch",title:"Yaxel Lendeborg",body:"The rookie forward was named Western Conference Rookie of the Month for October and November, then scored 22 against Utah.",why:"Young players who grow during the season are how a team stays good as its stars age.",line:"Lendeborg just won Rookie of the Month. Remember the name."}]},
+
+BOS:{team:{name:"Boston Celtics",short:"BOS",nick:"Celtics",conf:"East",color:"#007a33",asOf:"Dec 1, 2026",
+      record:"13-8",seed:"5th in the East",seedNote:"half a game behind Miami, Detroit and Atlanta (all 13-7)",streak:"W1",home:"6-2",
+      form:[["L","@GSW 87-88"],["W","@WSH 131-116"],["L","ATL 86-87"],["L","@SAS 105-126"],["W","@DAL 125-101"]],
+      star:{name:"Jayson Tatum",short:"Tatum",stats:[["26.7","PTS"],["6.9","REB"],["6.7","AST"]],note:"through 18 games (Nov 29)"},
+      sources:[["AP via CBS Sports: Celtics 125, Mavericks 101","https://www.cbssports.com/nba/gametracker/recap/NBA_20261130_BOS@DAL/"],["Celtics.com: Cup quarterfinals","https://www.nba.com/celtics/news/sidebar-post-20261127-celtics-ride-cup-best-point-differential-into-quarterfinals"]]},
+    props:{pts:{label:"Tatum points",short:"Points",unit:"points",line:25.5},blk:{label:"Tatum assists",short:"Assists",unit:"assists",line:6.5}},
+    games:[
+      {id:"BOS-1202",opp:"Charlotte Hornets",abbr:"CHA",home:true,tip:"2026-12-03T00:30:00Z",tv:"League Pass",oppRec:"5-14",hook:"Paul George is expected back. A tune-up before the Cup knockout."},
+      {id:"BOS-1205",opp:"Detroit Pistons",abbr:"DET",home:false,tip:"2026-12-06T00:30:00Z",tv:"Prime Video",oppRec:"13-7",hook:"NBA Cup quarterfinal. One game, lose and you're out. The winner gets Philadelphia or Atlanta in the semis."},
+      {id:"BOS-1213",opp:"Brooklyn Nets",abbr:"BKN",home:false,tip:"2026-12-13T20:00:00Z",tv:"League Pass",oppRec:"5-15",hook:"A Sunday matinee after the Cup week."},
+      {id:"BOS-1214",opp:"Washington Wizards",abbr:"WSH",home:true,tip:"2026-12-15T00:30:00Z",tv:"League Pass",oppRec:"7-14",hook:"First of two straight against Washington."}],
+    finals:{},
+    recaps:[{id:"BOS-r1130",date:"Mon, Nov 30",title:"The ball moves again, and Boston routs Dallas",score:"Celtics 125, Mavericks 101",
+      summary:["Boston came in having lost six of seven after an 11-2 start, and had lost by 21 in San Antonio the night before.","This time the ball moved: 36 assists, a season high. Boston led by 27 in the third quarter, and all five starters scored in double figures.","Tatum had 22 points and 10 assists, Baylor Scheierman scored a season-high 19, and Jordan Walsh went 7 for 7 for 17. Cooper Flagg had 17 for Dallas."],
+      stat:{big:"36",text:"Celtics assists, a season high. Good offense is the ball finding the open man."},
+      line:"Celtics had 36 assists in Dallas. When the ball moves, they're still dangerous.",
+      slang:[["Ball movement","Passing until someone has an open shot."],["Double figures","Ten or more points."]]}],
+    storylines:[
+      {tag:"Cup knockout",title:"Quarterfinal in Detroit",body:"Boston got the East wild card thanks to the best point differential in the Cup (+67) and plays at Detroit on Saturday, Dec 5. It's one game: the loser goes home.",why:"The NBA Cup is a mid-season tournament with prize money. Knockout games feel like playoff games in December.",line:"Celtics at Detroit in the Cup on Saturday. One game, win or go home."},
+      {tag:"Comeback story",title:"Tatum is a star again",body:"Tatum is averaging about 27 points, 7 rebounds and 7 assists after the Achilles tear he suffered in the 2025 playoffs. Paul George joined Boston this season.",why:"An Achilles tear is one of the hardest injuries to come back from. Playing at an All-Star level again is a big deal.",line:"Tatum's back from the Achilles and putting up 27, 7 and 7."},
+      {tag:"Rival to watch",title:"Jaylen Brown and the 76ers",body:"Brown, Tatum's partner on the 2024 title team, now plays for the East-leading 76ers. Boston won in Philadelphia 123-101 on Nov 10, and the two could meet in the Cup semifinals.",why:"Old teammates on rival teams make every matchup personal.",line:"Tatum vs. Jaylen Brown is a thing now. It could happen again in the Cup semis."}]},
+
+OKC:{team:{name:"Oklahoma City Thunder",short:"OKC",nick:"Thunder",conf:"West",color:"#007ac1",asOf:"Dec 1, 2026",
+      record:"11-10",seed:"9th in the West",seedNote:"in the Play-In zone, with Chet Holmgren, Jalen Williams and Cason Wallace all hurt",streak:"W1",home:"6-2",
+      form:[["L","@MIA 113-123"],["L","@IND 120-125"],["L","MIN 106-113"],["L","@MIL 111-119"],["W","@BKN 109-101"]],
+      star:{name:"Shai Gilgeous-Alexander",short:"SGA",stats:[["32.0","PTS"],["4.8","AST"],["3.8","REB"]],note:"two-time reigning MVP, through 19 games, per StatMuse"},
+      sources:[["AP via ESPN: Thunder 109, Nets 101","https://www.espn.com/nba/recap?gameId=401910063"],["StatMuse scoring leaders","https://www.statmuse.com/nba/ask/2026-2027-nba-points-leader"]]},
+    props:{pts:{label:"SGA points",short:"Points",unit:"points",line:31.5},blk:{label:"SGA assists",short:"Assists",unit:"assists",line:5.5}},
+    games:[
+      {id:"OKC-1202",opp:"Brooklyn Nets",abbr:"BKN",home:true,tip:"2026-12-03T01:00:00Z",tv:"League Pass",oppRec:"5-15",hook:"A rematch two nights after OKC came back from 20 down in Brooklyn."},
+      {id:"OKC-1206",opp:"Los Angeles Lakers",abbr:"LAL",home:true,tip:"2026-12-07T00:00:00Z",tv:"League Pass",oppRec:"16-5",hook:"SGA vs. Luka: the league's top two scorers in one building."},
+      {id:"OKC-1210",opp:"Phoenix Suns",abbr:"PHX",home:false,tip:"2026-12-11T02:00:00Z",tv:"League Pass",oppRec:"9-11",hook:"Two teams fighting for Play-In position."},
+      {id:"OKC-1213",opp:"Toronto Raptors",abbr:"TOR",home:true,tip:"2026-12-13T20:30:00Z",tv:"League Pass",oppRec:"8-12",hook:"Scottie Barnes just scored 39 in a loss at Houston."}],
+    finals:{},
+    recaps:[{id:"OKC-r1130",date:"Mon, Nov 30",title:"SGA erases a 20-point hole in Brooklyn",score:"Thunder 109, Nets 101",
+      summary:["OKC had lost four straight, its longest skid since 2022-23, and fell behind by 20.","Shai Gilgeous-Alexander scored 15 of his 31 in the third quarter, which the Thunder won 37-18.","Jared McCain added 20 off the bench and Alex Caruso a season-high 16. OKC is 11-10."],
+      stat:{big:"9",text:"Straight 30-point games for SGA, tying his career best."},
+      line:"SGA dragged a banged-up OKC back from 20 down. That's nine straight 30-point games.",
+      slang:[["Skid","A losing streak."],["Off the bench","Coming in as a substitute instead of starting."]]}],
+    storylines:[
+      {tag:"Injury list",title:"The 2025 champs, short-handed",body:"Chet Holmgren (knee), Jalen Williams and Cason Wallace are all out. Holmgren is expected back around New Year's.",why:"Teams missing starters often tread water until they're healthy. What matters is being healthy in April.",line:"OKC's missing Chet, J-Dub and Cason. They just need to stay afloat until January."},
+      {tag:"MVP watch",title:"SGA's scoring run",body:"The two-time reigning MVP is averaging about 32 points and has scored 30 or more in nine straight games.",why:"He's carrying the scoring almost alone, which keeps him in the MVP talk even on a .500 team.",line:"SGA's the back-to-back MVP and he's scoring 32 a night with half the team hurt."},
+      {tag:"Rival to watch",title:"Luka comes to town",body:"Luka and the Lakers visit OKC on Dec 6. Luka (about 36 a game) and SGA (32) are the league's top two scorers.",why:"The two best scorers in one building is worth watching even as a neutral.",line:"Sunday is Luka vs. SGA, the two best scorers in the league."}]},
+
+MIA:{team:{name:"Miami Heat",short:"MIA",nick:"Heat",conf:"East",color:"#98002e",asOf:"Dec 1, 2026",
+      record:"13-7",seed:"2nd in the East",seedNote:"tied with Detroit and Atlanta, three games behind Philadelphia; 13-3 since an 0-4 start",streak:"W3",home:"7-3",
+      form:[["W","OKC 123-113"],["L","@PHI 104-111"],["W","@NYK 108-105"],["W","@CLE 124-119"],["W","ATL 105-100"]],
+      star:{name:"Giannis Antetokounmpo",short:"Giannis",stats:[["28.5","PTS"],["13.1","REB"],["5.2","AST"]],note:"first season in Miami, through 18 games (Nov 29)"},
+      sources:[["AP via CBS Sports: Heat 105, Hawks 100","https://www.cbssports.com/nba/gametracker/recap/NBA_20261201_ATL@MIA/"],["FLM: Heat-Hawks preview","https://www.cbssports.com/nba/news/surging-heat-host-red-hot-hawks-in-east-showdown/"]]},
+    props:{pts:{label:"Giannis points",short:"Points",unit:"points",line:27.5},blk:{label:"Giannis rebounds",short:"Rebounds",unit:"rebounds",line:12.5}},
+    games:[
+      {id:"MIA-1203",opp:"Washington Wizards",abbr:"WSH",home:true,tip:"2026-12-04T00:30:00Z",tv:"League Pass",oppRec:"7-14",hook:"Klay Thompson needs one three to tie Ray Allen for third all-time."},
+      {id:"MIA-1207",opp:"Indiana Pacers",abbr:"IND",home:false,tip:"2026-12-08T00:00:00Z",tv:"Peacock",oppRec:"7-14",hook:"A Monday night road game against a struggling Pacers team."},
+      {id:"MIA-1210",opp:"Cleveland Cavaliers",abbr:"CLE",home:true,tip:"2026-12-11T00:30:00Z",tv:"League Pass",oppRec:"9-12",hook:"Giannis scored 36 off the bench in Cleveland on Nov 29."},
+      {id:"MIA-1212",opp:"New York Knicks",abbr:"NYK",home:true,tip:"2026-12-13T01:30:00Z",tv:"ABC",oppRec:"12-9",hook:"Prime time on ABC against the champs. Miami won at the Garden on Nov 27."},
+      {id:"MIA-1214",opp:"Chicago Bulls",abbr:"CHI",home:false,tip:"2026-12-15T01:00:00Z",tv:"League Pass",oppRec:"8-12",hook:"Chicago has won seven of 10 after a 1-9 start."}],
+    finals:{},
+    recaps:[{id:"MIA-r1201",date:"Tue, Dec 1",title:"Giannis and Klay hold off the Hawks",score:"Heat 105, Hawks 100",
+      summary:["Miami opened on a 12-0 run, but Atlanta tied it 55-55 at halftime.","Giannis scored the go-ahead basket with 54 seconds left and finished with 27. Klay Thompson also had 27, with seven threes.","The win ended Atlanta's six-game winning streak. Miami is 13-3 since starting 0-4."],
+      stat:{big:"2,972",text:"Klay Thompson's career threes. One more ties Ray Allen for third all-time."},
+      line:"The Heat are 13-3 since starting 0-4. Giannis in Miami is working.",
+      slang:[["Go-ahead basket","The shot that puts your team in front late."],["0-4 start","Losing the first four games of the season."]]}],
+    storylines:[
+      {tag:"New star",title:"Giannis in Miami",body:"Giannis Antetokounmpo left Milwaukee for Miami this summer after more than a decade with the Bucks. He's averaging 28.5 points and 13.1 rebounds.",why:"A two-time MVP changing teams reshapes the East. The Bucks are now 4-18.",line:"Giannis left Milwaukee and the Bucks are 4-18. Miami's 13-7."},
+      {tag:"Coaching",title:"From 0-4 to 13-7",body:"Coach Erik Spoelstra spent weeks on spacing so Giannis and Bam Adebayo, two bigs who both like the paint, don't crowd each other.",why:"Two great players can make each other worse if they stand in the same spot. Good coaching fixes that.",line:"They started 0-4, then figured out Giannis and Bam. 13-3 since."},
+      {tag:"History watch",title:"Klay chasing Ray Allen",body:"Klay Thompson needs one more three to tie Ray Allen (2,973) for third on the all-time list. Next chance: Thursday against Washington.",why:"Milestones make easy small talk, and doing it in a Heat jersey, Ray Allen's old team, is a nice twist.",line:"Klay's one three away from tying Ray Allen. Could happen Thursday."}]},
+
+PHI:{team:{name:"Philadelphia 76ers",short:"PHI",nick:"76ers",conf:"East",color:"#006bb6",asOf:"Dec 1, 2026",
+      record:"17-5",seed:"1st in the East",seedNote:"three games clear of Miami, Detroit and Atlanta",streak:"W1",home:"9-3",
+      form:[["L","POR 111-128"],["W","MIA 111-104"],["W","@IND 111-87"],["L","@HOU 93-131"],["W","MEM 103-97"]],
+      star:{name:"Tyrese Maxey",short:"Maxey",stats:[["25.1","PTS"],["9.2","REB"],["6.8","AST"]],note:"team leaders per StatMuse: Maxey points, Embiid rebounds, LeBron assists"},
+      sources:[["AP via ESPN: 76ers 103, Grizzlies 97","https://www.espn.com/nba/recap/_/gameId/401910069"],["StatMuse: 76ers team leaders","https://www.statmuse.com/nba/ask/philadelphia-76ers-last-5-games"]]},
+    props:{pts:{label:"Maxey points",short:"Points",unit:"points",line:24.5},blk:{label:"Maxey threes",short:"Threes",unit:"threes",line:2.5}},
+    games:[
+      {id:"PHI-1202",opp:"Denver Nuggets",abbr:"DEN",home:true,tip:"2026-12-03T00:00:00Z",tv:"NBA TV",oppRec:"11-8",hook:"Second night of a back-to-back, so LeBron and Embiid will probably rest against Nikola Jokić."},
+      {id:"PHI-1204",opp:"Atlanta Hawks",abbr:"ATL",home:false,tip:"2026-12-05T00:00:00Z",tv:"Prime Video",oppRec:"13-7",hook:"NBA Cup quarterfinal. One game, lose and you're out. Atlanta went 10-2 in November."},
+      {id:"PHI-1212",opp:"Orlando Magic",abbr:"ORL",home:true,tip:"2026-12-13T00:30:00Z",tv:"League Pass",oppRec:"9-10",hook:"First of two straight against Orlando."},
+      {id:"PHI-1214",opp:"Orlando Magic",abbr:"ORL",home:false,tip:"2026-12-15T00:00:00Z",tv:"League Pass",oppRec:"9-10",hook:"The rematch, in Orlando. The Magic are 8-4 on the road but 1-6 at home."}],
+    finals:{},
+    recaps:[{id:"PHI-r1201",date:"Tue, Dec 1",title:"Sixers close on a 15-2 run to beat Memphis",score:"76ers 103, Grizzlies 97",
+      summary:["Memphis came in 10-1 on the road and was in control late.","Philadelphia closed on a 15-2 run. Maxey stole the ball for the go-ahead layup, and LeBron hit a 14-footer to seal it.","Maxey scored 29 to 'MVP!' chants, LeBron had 20, and Joel Embiid 14 points and 11 rebounds. Jaylen Brown missed a third straight game with a hamstring injury."],
+      stat:{big:"12",text:"Memphis points in the entire fourth quarter."},
+      line:"Down late, then a 15-2 run. Maxey had the crowd chanting MVP.",
+      slang:[["Seal it","Make the play that locks up the win."],["Steal","Taking the ball from the other team without fouling."]]}],
+    storylines:[
+      {tag:"Superteam",title:"LeBron, Embiid, Maxey and Brown",body:"Philly added LeBron James and Jaylen Brown this summer to Joel Embiid and Tyrese Maxey. At 17-5 they lead the East.",why:"Stacking four stars is a bet on winning now. The risk is keeping older bodies healthy.",line:"LeBron, Embiid, Maxey and Jaylen Brown. The Sixers are 17-5 and first in the East."},
+      {tag:"Cup knockout",title:"At Atlanta on Friday",body:"The Sixers won East Group B and visit the Hawks in a one-game quarterfinal on Dec 4. The winner gets Boston or Detroit in the semis.",why:"Maxey called it a taste of March Madness. Single-game knockouts test a team's nerves early.",line:"Sixers at Hawks on Friday in the Cup. Lose and you're out."},
+      {tag:"Load management",title:"Rest nights for the stars",body:"Embiid and LeBron haven't played both nights of a back-to-back this season. Wednesday against Denver is the second night, so both are likely to sit.",why:"With older stars, the regular season is about arriving healthy in April.",line:"Don't expect LeBron or Embiid against Denver. It's the second night of a back-to-back."}]}
+};
+const TEAM_ORDER=["SAS","NYK","LAL","GSW","BOS","OKC","MIA","PHI"];
+
+/* Demo clock: this portfolio build is a frozen snapshot, so "now" is always Dec 2, 2026 (noon ET). */
+const DEMO_NOW = Date.parse("2026-12-02T17:00:00Z");
+const DEMO_DAY = "2026-12-02";
+const nowMs = () => DEMO_NOW;
+let TEAM, GAMES, FINALS, PROPS, RECAPS, STORYLINES;
+function applyTeam(k){
+  const t=TEAMS[k]||TEAMS.SAS;
+  TEAM=Object.assign({tz:undefined},t.team); GAMES=t.games; FINALS=t.finals; PROPS=t.props; RECAPS=t.recaps; STORYLINES=t.storylines;
+}
+applyTeam(S.team);
 
 function fmtLocal(iso,opts){ try{ return new Intl.DateTimeFormat("en-GB",Object.assign({timeZone:TEAM.tz},opts)).format(new Date(iso)); }catch(e){ return new Date(iso).toUTCString(); } }
 function tipLabel(iso){ return fmtLocal(iso,{weekday:"short",day:"numeric",month:"short"})+" · "+fmtLocal(iso,{hour:"2-digit",minute:"2-digit",hour12:false})+" "+tzShort(iso); }
 function tzShort(iso){ try{ const p=new Intl.DateTimeFormat("en-US",{timeZoneName:"short"}).formatToParts(new Date(iso)).find(x=>x.type==="timeZoneName"); return p?p.value:""; }catch(e){ return ""; } }
-function countdown(iso){ const ms=new Date(iso)-Date.now(); if(ms<=0) return "Tipped off"; const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000); return h>=48?`in ${Math.floor(h/24)} days`:h>0?`in ${h}h ${m}m`:`in ${m}m`; }
-const isLocked = g => Date.now() >= new Date(g.tip).getTime();
+function countdown(iso){ const ms=new Date(iso)-nowMs(); if(ms<=0) return "Tipped off"; const h=Math.floor(ms/3600000), m=Math.floor(ms%3600000/60000); return h>=48?`in ${Math.floor(h/24)} days`:h>0?`in ${h}h ${m}m`:`in ${m}m`; }
+const isLocked = g => nowMs() >= new Date(g.tip).getTime();
 function nextGame(){ return GAMES.find(g=>!isLocked(g)) || null; }
 function finalFor(g){ return FINALS[g.id] || (S.picks[g.id]&&S.picks[g.id].selfFinal) || null; }
 
 function gradePick(g){
   const p=S.picks[g.id], f=finalFor(g); if(!p||!f||p.graded) return;
-  const spursWon=f.sas>f.opp;
-  const winOk=(p.winner==="SAS")===spursWon;
+  const teamWon=f.sas>f.opp;
+  const winOk=(p.winner==="TEAM")===teamWon;
   const val=p.prop==="pts"?f.wpts:f.wblk; const propOk=f.dnp?null:(p.side==="over"?val>PROPS[p.prop].line:val<PROPS[p.prop].line);
   p.graded=true; p.winOk=winOk; p.propOk=propOk;
   let xp=(winOk?30:0)+(propOk?30:0)+(winOk&&propOk?20:0);
-  if(f.dnp){ if(winOk) addXP(xp,"Winner right. Wemby sat, so the prop is void"); else toast("Winner missed. Wemby sat, so the prop is void."); }
+  if(f.dnp){ if(winOk) addXP(xp,`Winner right. ${TEAM.star.short} sat, so the prop is void`); else toast(`Winner missed. ${TEAM.star.short} sat, so the prop is void.`); }
   else if(xp) addXP(xp,winOk&&propOk?"Called it! Both picks right":"Prediction hit"); else toast("Both picks missed. Next game.");
   save();
 }
 function gradeAll(){ GAMES.forEach(g=>{ if(isLocked(g)) gradePick(g); }); }
 
 function teamPanelHTML(){
+  if(!S.team) return `<button class="teamcard" data-go="team">
+    <span class="tc-top"><span class="eyebrow">Your team</span><span class="tc-rec">8 to choose</span></span>
+    <span class="tc-name">Pick your team</span>
+    <span class="tc-row"><b>Get</b><span>Recaps, storylines, rivals and a prediction game for your team</span></span>
+  </button>`;
   const g=nextGame(), last=RECAPS[0], p=g&&S.picks[g.id];
   return `<button class="teamcard" data-go="team">
-    <span class="tc-top"><span class="eyebrow">Demo team</span><span class="tc-rec">${TEAM.short} ${TEAM.record}</span></span>
-    <span class="tc-name">Spurs · ${TEAM.seed}</span>
+    <span class="tc-top"><span class="eyebrow">Your team</span><span class="tc-rec">${TEAM.short} ${TEAM.record}</span></span>
+    <span class="tc-name">${TEAM.nick} · ${TEAM.seed}</span>
     ${TEAM.form.length?`<span class="tc-row"><b>Last</b><span>${TEAM.form[TEAM.form.length-1][0]} ${TEAM.form[TEAM.form.length-1][1]}${last?" · "+last.title:""}</span></span>`:""}
     ${g?`<span class="tc-row"><b>Next</b><span>${g.home?"vs":"@"} ${g.abbr} · ${tipLabel(g.tip)}</span></span>
     <span class="tc-row"><b>Pick</b><span>${p?"Locked in ✓":"Not made yet · up to +80 XP"}</span></span>`:""}
   </button>`;
 }
 
+let teamPicking=false;
+function teamPickerHTML(){
+  return `<section class="view">
+    <div><div class="eyebrow">Demo mode · data frozen at Dec 2, 2026</div><h2 style="margin-top:6px">Pick your team</h2>
+    <p class="muted" style="margin:8px 0 0">The app follows your team: recaps, storylines, rivals and a prediction game. You can switch any time.</p></div>
+    <div class="teampick">${TEAM_ORDER.map(k=>{ const t=TEAMS[k].team; return `<button class="tp ${S.team===k?"on":""}" data-team="${k}" style="--tc:${t.color}"><span class="tp-chip" aria-hidden="true"></span><span class="tp-txt"><b>${t.name}</b><span>${t.record} · ${t.seed}</span></span></button>`; }).join("")}</div>
+    <div class="card"><h3>More teams coming soon</h3><p class="muted small" style="margin:6px 0 0">This portfolio demo features 8 teams. Not listed yet: ${OTHER_TEAMS}.</p></div>
+    ${S.team?`<button class="cta ghost" data-cancelpick>Keep the ${TEAM.nick}</button>`:""}
+  </section>`;
+}
 function viewTeam(v){
+  if(!S.team || teamPicking){
+    v.innerHTML=teamPickerHTML();
+    v.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>{ const k=b.dataset.team, first=!S.team; S.team=k; applyTeam(k); teamPicking=false; save(); if(first) toast(`You're a ${TEAMS[k].team.nick} fan now.`); render(); window.scrollTo(0,0); });
+    const c=v.querySelector("[data-cancelpick]"); if(c) c.onclick=()=>{ teamPicking=false; render(); };
+    return;
+  }
   gradeAll();
   const g=nextGame();
   const pend=GAMES.filter(x=>isLocked(x)&&S.picks[x.id]&&!S.picks[x.id].graded);
   v.innerHTML=`<section class="view">
-    <div><div class="eyebrow">Demo profile: Spurs fan · data as of ${TEAM.asOf}</div><h2 style="margin-top:6px">San Antonio Spurs</h2></div>
+    <div class="team-head"><div><div class="eyebrow">Your team · data as of ${TEAM.asOf}</div><h2 style="margin-top:6px">${TEAM.name}</h2></div><button class="btn-s" data-changeteam>Change team</button></div>
     <div class="board team-board">
       <div class="board-row">
         <div><div class="lvl-num">Record</div><div class="level-name">${TEAM.record}</div></div>
-        <div class="streak"><b style="color:var(--wood)">#${parseInt(TEAM.seed)||1}</b><span>in the West</span></div>
+        <div class="streak"><b style="color:var(--wood)">#${parseInt(TEAM.seed)||1}</b><span>in the ${TEAM.conf}</span></div>
       </div>
       <p class="small muted" style="position:relative;z-index:1;margin:10px 0 0">${TEAM.seedNote[0].toUpperCase()+TEAM.seedNote.slice(1)}. Streak ${TEAM.streak} · Home ${TEAM.home}</p>
       <div class="form" aria-label="Last five games">${TEAM.form.map(f=>`<span class="f ${f[0]==="W"?"w":"l"}" title="${f[1]}">${f[0]}</span>`).join("")}<span class="muted small">last 5</span></div>
-      <div class="wstat"><span><b>${TEAM.wemby.ppg}</b>PTS</span><span><b>${TEAM.wemby.rpg}</b>REB</span><span><b>${TEAM.wemby.bpg}</b>BLK</span><em>Wemby, ${TEAM.wemby.note}</em></div>
+      <div class="wstat">${TEAM.star.stats.map(x=>`<span><b>${x[0]}</b>${x[1]}</span>`).join("")}<em>${TEAM.star.name}, ${TEAM.star.note}</em></div>
     </div>
 
     ${pend.map(x=>resultForm(x)).join("")}
@@ -1872,8 +2082,8 @@ function viewTeam(v){
       ${g?predictHTML(g):`<div class="card"><p style="margin:0">No upcoming games loaded. The schedule refreshes with the next update.</p></div>`}
     </div>
 
-    ${railHTML("Watch",watchFresh()?[WATCH.stories.find(x=>x.id===WATCH.spurs.game),...WATCH.spurs.more,...(WATCH.reels||[]).filter(r=>r.spurs)]:[])}
-    ${watchFresh()&&WATCH.spurs.quotes.length?`<div class="stack"><div class="sec-head"><h3>Quotes</h3><span class="muted small">swipe</span></div><div class="rail qrail">${WATCH.spurs.quotes.map(q=>`<blockquote class="quote"><p>“${q.q}”</p><footer>${q.who}, ${q.ctx} · <a href="${q.src}" target="_blank" rel="noopener">source</a></footer></blockquote>`).join("")}</div></div>`:""}
+    ${S.team!=="SAS"?"":railHTML("Watch",watchFresh()?[WATCH.stories.find(x=>x.id===WATCH.spurs.game),...WATCH.spurs.more,...(WATCH.reels||[]).filter(r=>r.spurs)]:[])}
+    ${S.team==="SAS"&&watchFresh()&&WATCH.spurs.quotes.length?`<div class="stack"><div class="sec-head"><h3>Quotes</h3><span class="muted small">swipe</span></div><div class="rail qrail">${WATCH.spurs.quotes.map(q=>`<blockquote class="quote"><p>“${q.q}”</p><footer>${q.who}, ${q.ctx} · <a href="${q.src}" target="_blank" rel="noopener">source</a></footer></blockquote>`).join("")}</div></div>`:""}
 
     <div class="stack">
       <div class="sec-head"><h3>Recaps</h3><span class="muted small">+15 XP each</span></div>
@@ -1887,7 +2097,7 @@ function viewTeam(v){
 
     ${(()=>{ const up=GAMES.filter(x=>!isLocked(x)); if(!up.length) return ""; const row=x=>`<div class="cal-row"><b>${x.home?"vs":"@"} ${x.abbr}</b><span>${tipLabel(x.tip)}${x.oppRec?` · ${x.opp} (${x.oppRec})`:` · ${x.opp}`}<br><span class="muted small">TV: ${x.tv}${S.picks[x.id]?" · Pick made ✓":""}</span></span></div>`;
       return `<div class="card"><h3>Next games</h3><div class="cal" style="margin-top:8px">${up.slice(0,3).map(row).join("")}</div>${up.length>3?`<details class="sched-more"><summary>Full schedule (${up.length-3} more)</summary><div class="cal">${up.slice(3).map(row).join("")}</div></details>`:""}</div>`; })()}
-    <p class="src">Sources: ${TEAM.sources.map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(" · ")}</p>
+    <p class="src">Sources: ${[...TEAM.sources,...DEMO_SOURCES].map(s=>`<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(" · ")}</p>
   </section>`;
   wireTeam(v);
 }
@@ -1896,26 +2106,26 @@ function predictHTML(g){
   const done=!!S.picks[g.id];
   const opt=(k,val,label)=>`<button class="pk ${p[k]===val?"on":""}" data-k="${k}" data-v="${val}" ${done?"disabled":""}>${label}</button>`;
   return `<div class="card predict" data-g="${g.id}">
-    <div class="matchup"><span>${g.home?`${g.abbr} @ SAS`:`SAS @ ${g.abbr}`}</span><em>${countdown(g.tip)}</em></div>
+    <div class="matchup"><span>${g.home?`${g.abbr} @ ${TEAM.short}`:`${TEAM.short} @ ${g.abbr}`}</span><em>${countdown(g.tip)}</em></div>
     <p class="small muted" style="margin:0">${tipLabel(g.tip)} · ${g.tv}. ${g.hook}</p>
-    <div><div class="diff">1. Who wins?</div><div class="pks">${opt("winner","SAS","Spurs")}${opt("winner","OPP",g.abbr)}</div></div>
-    <div><div class="diff">2. Pick one Wemby prop</div><div class="pks">${opt("prop","pts",`Points ${PROPS.pts.line}`)}${opt("prop","blk",`Blocks ${PROPS.blk.line}`)}</div>
+    <div><div class="diff">1. Who wins?</div><div class="pks">${opt("winner","TEAM",TEAM.nick)}${opt("winner","OPP",g.abbr)}</div></div>
+    <div><div class="diff">2. Pick one ${TEAM.star.short} prop</div><div class="pks">${opt("prop","pts",`${PROPS.pts.short} ${PROPS.pts.line}`)}${opt("prop","blk",`${PROPS.blk.short} ${PROPS.blk.line}`)}</div>
       <div class="pks" style="margin-top:8px">${opt("side","over","Over")}${opt("side","under","Under")}</div></div>
-    <p class="small muted" style="margin:0">${PROPS.pts.line} points is about his season average. Over/under means: will he beat that number or not? Picks lock at tip-off.</p>
-    ${done?`<div class="why"><b style="color:var(--good)">Locked in</b><p style="margin:6px 0 0">${p.winner==="SAS"?"Spurs":g.abbr} win · Wemby ${p.side} ${PROPS[p.prop].line} ${p.prop==="pts"?"points":"blocks"}. Check back after the game.</p></div>`
+    <p class="small muted" style="margin:0">${PROPS.pts.line} ${PROPS.pts.unit} is close to ${TEAM.star.short}'s season average. Over/under means: will he beat that number or not? Picks lock at tip-off.</p>
+    ${done?`<div class="why"><b style="color:var(--good)">Locked in</b><p style="margin:6px 0 0">${p.winner==="TEAM"?TEAM.nick:g.abbr} win · ${TEAM.star.short} ${p.side} ${PROPS[p.prop].line} ${PROPS[p.prop].unit}. This demo is frozen on Dec 2, so the game never tips off here. In the daily version, your pick is scored after the final.</p></div>`
       :`<button class="cta" id="lockPick">Lock it in</button>`}
   </div>`;
 }
 function resultForm(g){
   const p=S.picks[g.id];
   return `<div class="card predict" data-res="${g.id}">
-    <div class="matchup"><span>Final: ${g.home?`${g.abbr} @ SAS`:`SAS @ ${g.abbr}`}</span><em>awaiting result</em></div>
-    <p class="small" style="margin:0">Your pick: ${p.winner==="SAS"?"Spurs":g.abbr} win, Wemby ${p.side} ${PROPS[p.prop].line} ${p.prop==="pts"?"points":"blocks"}. Know the final? Enter it to score your pick.</p>
+    <div class="matchup"><span>Final: ${g.home?`${g.abbr} @ ${TEAM.short}`:`${TEAM.short} @ ${g.abbr}`}</span><em>awaiting result</em></div>
+    <p class="small" style="margin:0">Your pick: ${p.winner==="TEAM"?TEAM.nick:g.abbr} win, ${TEAM.star.short} ${p.side} ${PROPS[p.prop].line} ${PROPS[p.prop].unit}. Know the final? Enter it to score your pick.</p>
     <div class="resgrid">
-      <label for="rs-${g.id}">Spurs pts<input id="rs-${g.id}" inputmode="numeric" type="number" min="0" max="250"></label>
+      <label for="rs-${g.id}">${TEAM.nick} pts<input id="rs-${g.id}" inputmode="numeric" type="number" min="0" max="250"></label>
       <label for="ro-${g.id}">${g.abbr} pts<input id="ro-${g.id}" inputmode="numeric" type="number" min="0" max="250"></label>
-      <label for="rp-${g.id}">Wemby pts<input id="rp-${g.id}" inputmode="numeric" type="number" min="0" max="100"></label>
-      <label for="rb-${g.id}">Wemby blk<input id="rb-${g.id}" inputmode="numeric" type="number" min="0" max="20"></label>
+      <label for="rp-${g.id}">${TEAM.star.short} ${PROPS.pts.short.toLowerCase()}<input id="rp-${g.id}" inputmode="numeric" type="number" min="0" max="100"></label>
+      <label for="rb-${g.id}">${TEAM.star.short} ${PROPS.blk.short.toLowerCase()}<input id="rb-${g.id}" inputmode="numeric" type="number" min="0" max="20"></label>
     </div>
     <button class="cta ghost" data-score="${g.id}">Score my pick</button>
   </div>`;
@@ -1932,6 +2142,7 @@ function recapHTML(r,open){
 }
 function wireTeam(v){
   wireWatch(v);
+  const ct=v.querySelector("[data-changeteam]"); if(ct) ct.onclick=()=>{ teamPicking=true; render(); window.scrollTo(0,0); };
   const card=v.querySelector(".predict[data-g]");
   if(card){
     const gid=card.dataset.g; const draft={};
@@ -1943,7 +2154,7 @@ function wireTeam(v){
     });
     if(btn) btn.onclick=()=>{
       const miss=["winner","prop","side"].filter(k=>!draft[k]);
-      if(miss.length){ miss.forEach(k=>{ const el=card.querySelector(`.pk[data-k="${k}"]`); if(el) el.parentElement.classList.add("need"); }); toast(miss[0]==="winner"?"Pick a winner first.":miss[0]==="prop"?"Choose points or blocks.":"Choose over or under."); return; }
+      if(miss.length){ miss.forEach(k=>{ const el=card.querySelector(`.pk[data-k="${k}"]`); if(el) el.parentElement.classList.add("need"); }); toast(miss[0]==="winner"?"Pick a winner first.":miss[0]==="prop"?`Choose ${PROPS.pts.unit} or ${PROPS.blk.unit}.`:"Choose over or under."); return; }
       const g=GAMES.find(x=>x.id===gid); if(isLocked(g)){ toast("Too late. That game already tipped off."); render(); return; }
       S.picks[gid]={...draft,at:Date.now(),graded:false}; markActive(); addXP(10,"Pick locked"); checkProgress(); save(); render();
     };
