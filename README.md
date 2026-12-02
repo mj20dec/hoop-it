@@ -12,7 +12,7 @@
 
 ## The user
 
-**New fans who want to join the conversation, not become analysts.** The first user was me: an MBA student who had played basketball but never followed the league. Classmates, coworkers and future teammates talk about the NBA constantly. I wanted to keep up without spending an hour a day on box scores and highlight shows.
+**New fans who want to join the conversation, not become analysts.** The first user was me: an MBA student who had played basketball but never followed the league. I wanted to keep up without spending an hour a day on box scores and highlight shows.
 
 | What they want | What gets in the way |
 |---|---|
@@ -24,7 +24,7 @@
 
 ## The problem
 
-Existing sports apps are built for fans who already care. They lead with scores and stats and skip the *why*. Beginner explainers exist, but they are evergreen and don't connect to what happened last night, which is what people actually talk about. Nothing bridges **"what happened"** to **"what it means"** to **"what I can say about it."**
+Existing sports apps are built for fans who already care. They lead with scores and stats and skip the *why*. Beginner explainers exist, but they are evergreen and don't connect to what happened last night, which is what people actually talk about. Nothing bridges **"what happened"** to **"what it means"**
 
 ## The core loop
 
@@ -38,7 +38,6 @@ Existing sports apps are built for fans who already care. They lead with scores 
 1. **Brief (2 min):** three stories from last night, one stat, and three ready-to-say talking points, each with a copy button.
 2. **Quiz (1 min):** "Why it matters" questions built on real results. A fact sets the scene, and you pick what it *means*. Questions retire after seven days so the quiz always feels current.
 3. **Shootout (1 min):** a 60-second arcade shooting game. Each right quiz answer becomes a gold **money ball** worth extra points, so learning feeds play.
-4. **Real-world payoff:** the "I used it" side quest rewards actually saying a talking point out loud. That is the outcome the whole product exists for.
 
 ### Game systems
 
