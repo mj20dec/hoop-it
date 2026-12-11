@@ -76,6 +76,13 @@ h3{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
 .timeout{position:relative;z-index:1;margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .timeout .dot{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good)}
 .timeout .dot.used{background:var(--line);box-shadow:none}
+.ldays{position:relative;z-index:1;margin-top:12px;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:8px 12px;font-size:13px;color:var(--muted)}
+.ldays>span:first-child{grid-column:1/-1}
+.ldays .pips{display:flex;gap:4px}
+.ldays .pips i{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:800;color:var(--muted)}
+.ldays .pips i.on{background:var(--good);border-color:var(--good);color:#0a101c}
+.ldays .pips i.today{border-color:var(--chalk)}
+.ldays b{color:var(--chalk);font-variant-numeric:tabular-nums}
 
 /* challenges */
 .chal{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -815,12 +822,12 @@ const BADGES = [
   {id:"grad",name:"Camp graduate",how:"Finish all 20 Rookie camp lessons."}
 ];
 const SIDE_QUESTS = [
-  {id:"irl",text:"Use a talking point in real life, then tap “I used it”"},
+  {id:"watch",text:"Watch one highlight clip"},
   {id:"coach",text:"Ask the coach one question"},
   {id:"cards",text:"Flip 3 player cards"},
   {id:"perfect",text:"Go 3 for 3 on the quiz"}
 ];
-const XP = {camp:25, campWeek:50, watch:10, brief:30, line:15, correct:20, quizDone:10, perShot:3, concept:10, challenge:25, badge:50, side:20};
+const XP = {camp:25, campWeek:50, watch:10, brief:30, correct:20, quizDone:10, perShot:3, concept:10, challenge:25, badge:50, side:20};
 
 /* ============ ROOKIE CAMP (4-week beginner path) ============ */
 const CAMP_WEEKS=["Game basics","Box scores and stats","The league map","Strategy and culture"];
@@ -1003,7 +1010,7 @@ function viewLesson(v){
       v.querySelectorAll(".opt").forEach(o=>{ o.disabled=true; if(+o.dataset.k===q.c) o.classList.add("right"); });
       if(!ok) b.classList.add("wrong");
       const fb=$("#fb"); fb.className="fbcard";
-      fb.innerHTML=`<div class="why"><b style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Bucket!":"Not quite."}</b><p style="margin:6px 0 0">${esc(q.why)}</p>${ok?`<div style="margin-top:10px"><span class="lab">Say it like</span><p class="say" style="margin:4px 0 0">${esc(l.say)}</p></div>`:""}</div><button class="cta" id="lDone" style="margin-top:12px">${ok?"Back to camp":"Try again"}</button>`;
+      fb.innerHTML=`<div class="why"><b style="color:${ok?"var(--good)":"var(--bad)"}">${ok?"Bucket!":"Not quite."}</b><p style="margin:6px 0 0">${esc(q.why)}</p></div><button class="cta" id="lDone" style="margin-top:12px">${ok?"Back to camp":"Try again"}</button>`;
       let moved=false; const nextF=e=>{ if(e&&e.cancelable) e.preventDefault(); if(moved) return; moved=true; if(ok){ campOpen=null; } else campStep=l.cards.length; try{ render(); }catch(err){ showErr(err.message); } window.scrollTo(0,0); };
       const nb=$("#lDone"); nb.addEventListener("click",nextF); nb.addEventListener("touchend",nextF);
       fb.addEventListener("click",e=>{ if(e.target.closest(".why")) nextF(); });
@@ -1036,7 +1043,7 @@ let S = fresh();
 try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(fresh(),JSON.parse(raw)); }catch(e){}
 
 const today = () => dayKey();
-function D(){ const k=today(); if(!S.days[k]) S.days[k]={brief:false,quiz:null,game:null,lines:[],side:false,cardsFlipped:[],coachAsked:false,challengeXP:[],watched:[]}; if(!S.days[k].watched) S.days[k].watched=[]; return S.days[k]; }
+function D(){ const k=today(); if(!S.days[k]) S.days[k]={brief:false,quiz:null,game:null,side:false,cardsFlipped:[],coachAsked:false,challengeXP:[],watched:[]}; if(!S.days[k].watched) S.days[k].watched=[]; return S.days[k]; }
 
 let db=null, docRef=null, saveTimer=null, syncLabel="Saving on this device";
 function save(){
@@ -1045,7 +1052,7 @@ function save(){
   clearTimeout(saveTimer);
   if(docRef) saveTimer=setTimeout(()=>{ docRef.set(JSON.parse(JSON.stringify(S))).then(()=>setSync("Progress saved to your account")).catch(()=>setSync("Saving on this device")); },700);
 }
-const BUILD="demo-2";
+const BUILD="demo-3";
 function setSync(t){ syncLabel=t; const el=document.getElementById("sync"); if(el) el.textContent=t+" · "+BUILD; }
 function showErr(m){ const el=document.getElementById("errbar"); if(!el) return; el.textContent="Something broke ("+BUILD+"): "+String(m).slice(0,200)+". Try reloading the page."; el.classList.add("show"); }
 window.addEventListener("error",e=>showErr(e.message||"error"));
@@ -1066,6 +1073,11 @@ function rollover(){
     setTimeout(()=>toast(`Streak reset after ${lost} days. New run starts today.`),400);
   }
 }
+/* North star: weekly active learning days = days this week (Mon-Sun) with the daily quiz or a Rookie camp lesson done */
+function isLearningDay(k){ const d=S.days[k]; return !!(d&&d.quiz&&d.quiz.done) || Object.values(S.camp||{}).includes(k); }
+function learningWeek(){ const m=weekKey(today()); return [0,1,2,3,4,5,6].map(i=>{ const k=addDays(m,i); return {k,on:isLearningDay(k),t:k===today()}; }); }
+function learningDaysHTML(){ const w=learningWeek(), n=w.filter(x=>x.on).length;
+  return `<div class="ldays" aria-label="Learning days this week: ${n} of 7"><span>Learning days this week</span><span class="pips" aria-hidden="true">${w.map((x,i)=>`<i class="${x.on?"on":""} ${x.t?"today":""}">${"MTWTFSS"[i]}</i>`).join("")}</span><b>${n} of 7</b></div>`; }
 function markActive(){
   const t=today();
   if(S.lastActive===t) return;
@@ -1096,7 +1108,7 @@ function gameTarget(){ return [8,10,12,14,16,18][levelOf(S.xp)]; }
 function challenges(){
   const d=D();
   return [
-    {id:"brief",title:"Read the daily brief",sub:"3 stories, 1 stat, 3 talking points",done:d.brief,go:"brief"},
+    {id:"brief",title:"Read the daily brief",sub:"3 stories and 1 key stat",done:d.brief,go:"brief"},
     {id:"quiz",title:"Take the daily quiz",sub:"Every right answer = 1 money ball",done:!!(d.quiz&&d.quiz.done),go:"play"},
     {id:"game",title:`Score ${gameTarget()}+ in the shootout`,sub:"5 racks, 60 seconds",done:!!(d.game&&d.game.best>=gameTarget()),go:"play"}
   ];
@@ -1104,7 +1116,7 @@ function challenges(){
 function sideQuest(){ const k=today(); let h=0; for(const ch of k) h=(h*31+ch.charCodeAt(0))>>>0; return SIDE_QUESTS[h%SIDE_QUESTS.length]; }
 function sideDone(){
   const d=D(), q=sideQuest().id;
-  if(q==="irl") return d.lines.length>0;
+  if(q==="watch") return (d.watched||[]).length>0;
   if(q==="coach") return d.coachAsked;
   if(q==="cards") return d.cardsFlipped.length>=3;
   if(q==="perfect") return !!(d.quiz&&d.quiz.done&&moneyBalls()===3);
@@ -1192,6 +1204,7 @@ function viewHome(v){
       <div class="xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i id="xpfill"></i></div>
       <div class="xpmeta"><span>1P ${String(S.xp).padStart(6,"0")} XP</span><span>${N?`${N.xp-S.xp} to ${N.name}`:"Max level. Legend."}</span></div>
       <div class="timeout"><span class="dot ${toUsed?"used":""}"></span>${toUsed?"Weekly timeout used. It resets Monday.":"1 timeout left this week to protect your streak."}</div>
+      ${learningDaysHTML()}
     </div>
     <div class="stack">
       <div class="sec-head"><h3>Game plan</h3><span class="muted small">${ch.filter(c=>c.done).length}/3</span></div>
@@ -1241,10 +1254,6 @@ function viewBrief(v){
       <p>${BRIEF.stat.text}</p>
       <div class="slang">${BRIEF.stat.explain}</div>
     </article>
-    <div class="stack">
-      <div><h3>Talking points</h3><p class="muted small" style="margin:4px 0 0">Say one today, then tap “I used it” for +${XP.line} XP.</p></div>
-      ${BRIEF.lines.map(l=>`<div class="line"><q>${l.text.replace(/^“|”$/g,"")}</q><span class="muted small">${l.tip}</span><div class="row"><button class="btn-s" data-copy="${l.id}">Copy</button><button class="btn-s ${d.lines.includes(l.id)?"on":""}" data-used="${l.id}">${d.lines.includes(l.id)?"✓ Used it":"I used it"}</button></div></div>`).join("")}
-    </div>
     ${d.brief?`<p class="donebar">✓ Brief read. +${XP.brief} XP banked.</p>`:`<button class="cta" id="readBtn">Finish brief · +${XP.brief} XP</button>`}
     ${d.brief?`<button class="cta ghost" data-go="play">Next: daily quiz</button>`:""}
     ${railHTML("Watch",vids)}
@@ -1255,9 +1264,7 @@ function viewBrief(v){
   v.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ const a=b.closest(".story"); a.classList.toggle("open"); b.textContent=a.classList.contains("open")?"Show less":"Read more"; });
   v.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ learn(b.dataset.c); b.classList.add("learned"); b.textContent="✓ Learned"; });
   v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-  v.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{ const l=BRIEF.lines.find(x=>x.id===b.dataset.copy); copyText(l.text,b.closest(".line").querySelector("q")); });
   wireWatch(v);
-  v.querySelectorAll("[data-used]").forEach(b=>b.onclick=()=>{ const d=D(); if(d.lines.includes(b.dataset.used)) return; d.lines.push(b.dataset.used); markActive(); addXP(XP.line,"Said it IRL"); checkProgress(); render(); });
 }
 
 /* ============ PLAY: quiz then shootout ============ */
@@ -1540,7 +1547,7 @@ let sampleFn=undefined;
 const SUGGEST=["What is a pick-and-roll?","What does 'the bonus' mean?","What does +/- mean?","Why is the NBA Cup a thing?","What's a Euro step?","How does the play-in work?"];
 function viewCoach(v){
   v.innerHTML=`<section class="view">
-    <div><div class="eyebrow">Learn · Ask the coach</div><h2 style="margin-top:6px">No dumb questions</h2><p class="small" style="margin:6px 0 0">Plain-language answers with a real example and a line you can say. Tap “Got it” to log a concept for the Film room badge.</p></div>
+    <div><div class="eyebrow">Learn · Ask the coach</div><h2 style="margin-top:6px">No dumb questions</h2><p class="small" style="margin:6px 0 0">Plain-language answers with a real example. Tap “Got it” to log a concept for the Film room badge.</p></div>
     ${learnSeg("coach")}
     <div class="ask" id="askF"><label for="askIn" class="sr" hidden>Question</label><input id="askIn" autocomplete="off" enterkeyhint="send" placeholder="e.g. What's a double-double?" maxlength="200"><button type="button" id="askBtn">Ask</button></div>
     <div class="chat" id="chat">${chatLog.length?"":`<div class="msg coach"><p>What's up! Ask me anything: rules, slang, stats, why people are mad about a trade. Try one of these:</p><div class="chips">${SUGGEST.map(s=>`<button class="chip" data-s="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`}</div>
@@ -1560,7 +1567,6 @@ function fillCoach(el,txt,done){
   let h="";
   if(sec.ANSWER) h+=`<p>${esc(sec.ANSWER)}</p>`;
   if(sec.EXAMPLE) h+=`<div><span class="lab">Example</span><p>${esc(sec.EXAMPLE)}</p></div>`;
-  if(sec["SAY IT"]) h+=`<div><span class="lab">Say it like</span><p class="say">${esc(sec["SAY IT"])}</p></div>`;
   if(!h) h=`<p class="muted"><span class="ballwait"></span>Coach is drawing it up...</p>`;
   el.innerHTML=h;
   if(done){
@@ -1587,7 +1593,6 @@ Answer their question in plain language. Explain any jargon you use. Bring some 
 Reply in exactly this format, each label on its own line:
 ANSWER: 2-4 short sentences.
 EXAMPLE: one concrete example from a real NBA player or a game situation.
-SAY IT: one natural line they could say out loud in a conversation.
 CONCEPT: the concept's name in 1-3 words.
 Your knowledge of current standings, stats, injuries and trades may be out of date. For anything about the current 2026-27 season, use only the brief below, and if it isn't covered, say you aren't sure and to check the daily brief.
 Today's date: ${today()}. Today's brief:
@@ -1604,7 +1609,7 @@ Question: ${q}`;
   }
   // offline glossary fallback
   const ql=q.toLowerCase(); const hit=GLOSSARY.find(g=>g.k.some(k=>ql.includes(k)));
-  if(hit){ fillCoach(el,`ANSWER: ${hit.a}\nEXAMPLE: ${hit.e}\nSAY IT: ${hit.s}\nCONCEPT: ${hit.c}`,true); }
+  if(hit){ fillCoach(el,`ANSWER: ${hit.a}\nEXAMPLE: ${hit.e}\nCONCEPT: ${hit.c}`,true); }
   else el.innerHTML=`<p>I can only answer from my playbook right now. Try one of these: ${GLOSSARY.map(g=>esc(g.c)).join(", ")}.</p>`;
   el.scrollIntoView({behavior:"smooth",block:"end"});
 }
@@ -1635,7 +1640,7 @@ function viewCards(v){
 const flipped=new Set();
 function showDetail(p){
   $("#pdetail").innerHTML=`<div class="card detail"><div class="eyebrow">${p.team}</div><h3 style="font-size:28px">${p.name}</h3>
-    <dl><div><dt>Nickname</dt><dd>${p.nick}</dd></div><div><dt>Play style</dt><dd>${p.style}</dd></div><div><dt>Rivalries</dt><dd>${p.rival}</dd></div><div><dt>Why people talk about them</dt><dd>${p.talk}</dd></div><div><dt>Say it like</dt><dd class="say" style="background:var(--panel-2);border-radius:10px;padding:8px 10px;font-weight:600">${p.line}</dd></div></dl></div>`;
+    <dl><div><dt>Nickname</dt><dd>${p.nick}</dd></div><div><dt>Play style</dt><dd>${p.style}</dd></div><div><dt>Rivalries</dt><dd>${p.rival}</dd></div><div><dt>Why people talk about them</dt><dd>${p.talk}</dd></div></dl></div>`;
   $("#pdetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function drawArt(c,p){
@@ -2137,7 +2142,7 @@ function recapHTML(r,open){
       <ol class="sum">${r.summary.map(x=>`<li>${x}</li>`).join("")}</ol>
       <div><span class="statbig" style="font-size:24px">${r.stat.big}</span><p style="margin:8px 0 0">${r.stat.text}</p></div>
       <div class="slang">${r.slang.map(x=>`<div><b>${x[0]}:</b> ${x[1]}</div>`).join("")}</div>
-      <div class="line"><q>${r.line}</q><div class="row"><button class="btn-s" data-rcopy="${r.id}">Copy</button><button class="btn-s ${read?"on":""}" data-rread="${r.id}">${read?"✓ Got the recap":"Got it · +15 XP"}</button></div></div>
+      <div class="row"><button class="btn-s ${read?"on":""}" data-rread="${r.id}">${read?"✓ Got the recap":"Got it · +15 XP"}</button></div>
     </div></details>`;
 }
 function wireTeam(v){
@@ -2167,7 +2172,6 @@ function wireTeam(v){
     S.picks[id].selfFinal=f; gradePick(GAMES.find(g=>g.id===id)); render();
   });
   v.querySelectorAll("[data-rread]").forEach(b=>b.onclick=()=>{ const id=b.dataset.rread; if(S.recapsRead.includes(id)) return; S.recapsRead.push(id); markActive(); addXP(15,"Recap read"); checkProgress(); save(); render(); });
-  v.querySelectorAll("[data-rcopy]").forEach(b=>b.onclick=()=>{ const r=RECAPS.find(x=>x.id===b.dataset.rcopy); copyText(r.line,b.closest(".line").querySelector("q")); });
 }
 
 /* pixel basketball sprite for the wordmark */
@@ -2178,7 +2182,7 @@ function wireTeam(v){
 function onboarding(){
   if(S.onboarded) return;
   const steps=[
-    {t:"Read the brief",d:"Every morning: last night's 3 biggest stories, a stat and lines you can actually say. Reading it is challenge 1."},
+    {t:"Read the brief",d:"Every morning: last night's 3 biggest stories and a stat worth knowing, in plain language. Reading it is challenge 1."},
     {t:"Earn money balls",d:"Take the 3-question quiz. Each right answer loads a money ball into your shootout rack. Money balls count double."},
     {t:"Shoot, level up, keep the streak",d:"Your shootout score feeds your XP, from Rookie to Hall of Famer. Play daily for your streak; one weekly timeout saves you if you miss a day."}
   ];

@@ -32,12 +32,13 @@ Existing sports apps are built for fans who already care. They lead with scores 
  Read the 2-minute brief ──► Take the 3-question quiz ──► Play the shootout
         ▲                     (right answers = money balls)   (money balls = bonus shots)
         │                                                              │
-        └────── Use a talking point in real life ◄── Earn XP, keep the streak
+        └────── Come back tomorrow ◄── Earn XP, keep the streak, log a learning day
 ```
 
-1. **Brief (2 min):** three stories from last night, one stat, and three ready-to-say talking points, each with a copy button.
+1. **Brief (2 min):** three stories from last night and one stat worth knowing, each with the slang and the concept behind it explained in plain language.
 2. **Quiz (1 min):** "Why it matters" questions built on real results. A fact sets the scene, and you pick what it *means*. Questions retire after seven days so the quiz always feels current.
 3. **Shootout (1 min):** a 60-second arcade shooting game. Each right quiz answer becomes a gold **money ball** worth extra points, so learning feeds play.
+4. **Learning days:** any day with the quiz or a Rookie camp lesson done counts as a learning day. The home screen shows this week's tally (Mon to Sun), which is also the product's north star.
 
 ### Game systems
 
@@ -56,21 +57,24 @@ Existing sports apps are built for fans who already care. They lead with scores 
 | **Mobile-first, installable (PWA)** | The habit happens on a phone, on the way to class. One tap from the home screen beats opening a browser. |
 | **16-bit arcade look on a hardwood court** | It feels like a game, not homework. The pixel type is only for titles and big numbers, so body text stays readable. |
 | **One "next step" at a time** | A single gold dot points to the next thing to do. A daily three-step game plan replaced a busy dashboard after a design review. |
-| **Talking points over stats** | The goal is confident small talk, so every story ends in something you could say out loud. |
+| **Context over stats** | Every story explains the slang and the concept behind it, so a new fan understands what happened and why it matters. |
 | **Questions ask "why," not "what"** | Recall of scores fades. Understanding why a road record or a rest day matters carries over to the next conversation. |
 | **Original art only** | Every graphic (player silhouettes, icons, court, ball) is hand-made SVG or pixel art. No league or team logos. |
 | **Progress saves locally, with no sign-up** | Zero friction on day one. Progress stays in the browser. |
 
 ## Success metrics
 
-**North star: confident conversations per week**, measured by "I used it" taps on talking points. Target: 3 per week per active user.
+**North star: weekly active learning days**, the number of days per week a user finishes the daily quiz or a Rookie camp lesson. It counts real learning rather than app opens, and the app shows it on the home screen. Target: 4 per week per active user.
+
+**Long-term quality metric: knowledge retention rate**, the share of concepts answered correctly when they come up again 7 or more days later. Learning days measure the habit; retention shows whether the learning sticks.
 
 | Layer | Metric | Why it matters |
 |---|---|---|
 | Habit | D1 / D7 / D30 retention, streak length, timeout use | Following a season is a months-long habit |
 | Engagement | Daily loop completion (brief + quiz + shootout) | Shows whether the core loop is the right size |
 | Learning | Quiz accuracy over time, Rookie camp completion | XP should reward learning, not just showing up |
-| Outcome | "I used it" taps per week (north star) | The real job: joining the conversation |
+| Outcome | Weekly active learning days (north star) | Steady learning is what turns a new fan into someone who can follow the league |
+| Quality | Knowledge retention rate (correct on a repeat 7+ days later) | Proves the knowledge lasts, not just that people showed up |
 | Guardrail | Session length under 6 minutes, brief freshness | It has to stay a light daily habit, and stale news breaks trust |
 
 ## How it was built
@@ -86,7 +90,7 @@ Existing sports apps are built for fans who already care. They lead with scores 
 - **Spaced review** of missed questions and camp concepts
 - **Push reminders** for the morning brief and streak protection
 - **All 30 teams** in the team picker, refreshed daily
-- **Testing with 5 to 10 classmates** to validate the north star
+- **Testing with 5 to 10 classmates** to validate the north star and measure retention
 
 ## Run it locally
 
